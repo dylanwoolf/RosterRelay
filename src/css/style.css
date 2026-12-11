@@ -383,6 +383,22 @@ input:focus-visible + .slider {
     75% { transform: translateX(4px); }
 }
 
+/* Revealed by a walk: locked in place */
+.drop-zone.locked,
+.drop-zone.locked .placed-team {
+    cursor: default;
+}
+
+.player-row.walked .player-name::after {
+    content: "Revealed by walk";
+    display: block;
+    margin-top: 2px;
+    font-family: var(--body);
+    font-weight: 500;
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+
 /* Hard mode: one open lane per player */
 .hard-mode-zone {
     width: 100%;
@@ -575,9 +591,21 @@ input:focus-visible + .slider {
     letter-spacing: 0.02em;
     border-radius: var(--radius);
     box-shadow: 0 16px 40px rgba(19, 35, 63, 0.35);
+    max-width: calc(100% - 32px);
+    text-align: center;
     opacity: 0;
     pointer-events: none;
     z-index: 9999;
+}
+
+.notification-detail {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--body);
+    font-weight: 500;
+    font-size: 1rem;
+    letter-spacing: 0;
+    color: #C9D3E3;
 }
 
 .foul-ball-notification.show {

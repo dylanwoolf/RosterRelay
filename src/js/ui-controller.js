@@ -4,7 +4,7 @@
  */
 
 import { teams, currentPlayers, hardMode, testingMode } from './game-state.js';
-import { setCurrentPlayers, markBoardChanged } from './game-state.js';
+import { setCurrentPlayers } from './game-state.js';
 import { getRandomSubset, clearElement, getTestingPlayers } from './utils.js';
 import {
     handleDragStart,
@@ -187,8 +187,6 @@ export function clearDropZones() {
             zone.textContent = "";
         }
     });
-    // Mark board as changed when clearing
-    markBoardChanged();
 }
 
 /**
@@ -204,11 +202,10 @@ export function clearAllDropZones() {
         });
         
         clearElement(zone);
-        zone.classList.remove('correct', 'incorrect', 'misplaced', 'filled', 'drag-over');
+        zone.classList.remove('correct', 'incorrect', 'misplaced', 'filled', 'drag-over', 'locked');
         zone.textContent = "";
     });
-    // Mark board as changed when clearing
-    markBoardChanged();
+    document.querySelectorAll('.player-row.walked').forEach(row => row.classList.remove('walked'));
 }
 
 // ==================== MODAL FUNCTIONS ====================
@@ -344,9 +341,9 @@ function autoFillCorrectAnswers() {
 }
 
 /**
- * Create a placed team element
+ * Create a placed team element inside a drop zone and return it
  */
-function createPlacedTeam(dropZone, teamName, teamLogo) {
+export function createPlacedTeam(dropZone, teamName, teamLogo) {
     const teamDiv = document.createElement('div');
     teamDiv.className = 'placed-team';
     teamDiv.dataset.teamName = teamName;
@@ -363,4 +360,5 @@ function createPlacedTeam(dropZone, teamName, teamLogo) {
     
     teamDiv.appendChild(teamLogoImg);
     dropZone.appendChild(teamDiv);
+    return teamDiv;
 }

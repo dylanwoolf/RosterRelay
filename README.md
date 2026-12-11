@@ -22,7 +22,7 @@
 - ⚡ **Real-Time Feedback** - Instant visual feedback for correct, incorrect, and misplaced team selections
 - 🔄 **Dynamic Players** - Generate a new set of random players with one click
 - 🎲 **Hard Mode** - Challenge yourself without knowing how many teams each player has played for
-- 📊 **Strike System** - Three-strike system keeps the game exciting and challenging
+- 📊 **Balls & Strikes** - Every submission is called a ball, strike, or foul; four balls earns a walk
 
 ### Technical Features
 - 📱 **Fully Responsive** - Optimized for mobile, tablet, and desktop
@@ -37,7 +37,11 @@
 2. **Drag Team Logos** - Drag team logos from the bottom list into the correct slots
 3. **Order Matters** - Place teams in chronological order from left to right
 4. **Submit Your Answer** - Click "Submit" to check your placements
-5. **Three Strikes** - You get three chances to get it right before game over
+5. **The Count** - Each submission is called like a pitch:
+   - **Strike** - At least one team that player never played for. Three strikes ends the round.
+   - **Ball** - Every team is right; only the order (or, in Hard Mode, the number of teams) is wrong.
+   - **Foul** - You submitted a board you already submitted. No penalty.
+   - **Walk** - The fourth ball reveals and locks one unsolved player, resets the balls, and play continues.
 6. **Hard Mode (Optional)** - Toggle for an extra challenge where you don't see the number of teams
 
 ### Game Controls

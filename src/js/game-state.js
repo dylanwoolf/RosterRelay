@@ -13,7 +13,7 @@ export let testingMode = false;
 export let attemptHistory = []; // Track each submission attempt
 export let gameWon = false; // Track if game has been won
 export let resultsReady = false; // Track if results are ready to view
-export let hasSubmittedCurrentState = false; // Track if current board has been submitted
+export let submittedBoards = new Set(); // Every board submitted this round, to detect fouls
 
 // Drag state
 export let isDragging = false;
@@ -30,7 +30,7 @@ export let touchStartY = 0;
 
 // Constants
 export const MAX_STRIKES = 3;
-export const MAX_BALLS = 4;
+export const MAX_BALLS = 4; // Fourth ball is a walk
 export const LONG_PRESS_DURATION = 200; // ms to hold before drag starts
 export const TOUCH_MOVE_THRESHOLD = 10; // pixels of movement allowed during long press
 
@@ -102,12 +102,12 @@ export function setResultsReady(ready) {
     resultsReady = ready;
 }
 
-export function setHasSubmittedCurrentState(submitted) {
-    hasSubmittedCurrentState = submitted;
+export function addSubmittedBoard(signature) {
+    submittedBoards.add(signature);
 }
 
-export function markBoardChanged() {
-    hasSubmittedCurrentState = false;
+export function resetSubmittedBoards() {
+    submittedBoards = new Set();
 }
 
 export function setHardMode(mode) {

@@ -20,10 +20,14 @@ import {
     setTouchGhostElement,
     setTouchStartElement,
     setTouchLongPressTimer,
-    setTouchStartPosition,
-    markBoardChanged
+    setTouchStartPosition
 } from './game-state.js';
 import { vibrate } from './utils.js';
+
+// Zones revealed by a walk are locked: nothing can be dropped in or dragged out
+function isLocked(zone) {
+    return Boolean(zone && zone.classList.contains('locked'));
+}
 
 // ==================== DESKTOP DRAG HANDLERS ====================
 
@@ -71,6 +75,10 @@ export function handleDragEnd(event) {
  * Handle drag start for already placed teams
  */
 export function handlePlacedTeamDragStart(event) {
+    if (isLocked(event.target.closest('.drop-zone'))) {
+        event.preventDefault();
+        return;
+    }
     setIsDragging(true);
     event.target.classList.add('dragging');
     
@@ -122,7 +130,7 @@ export function handlePlacedTeamDragEnd(event) {
 export function handleDragOver(event) {
     event.preventDefault();
     const dropZone = event.target.closest('.drop-zone');
-    if (dropZone) {
+    if (dropZone && !isLocked(dropZone)) {
         dropZone.classList.add('drag-over');
     }
 }
@@ -144,7 +152,7 @@ export function handleDrop(event) {
     event.preventDefault();
     const dropZone = event.target.closest('.drop-zone');
     
-    if (!dropZone) return;
+    if (!dropZone || isLocked(dropZone)) return;
     
     dropZone.classList.remove('drag-over');
     
@@ -163,8 +171,6 @@ export function handleDrop(event) {
                 dropZone.classList.remove('correct', 'incorrect', 'misplaced');
                 originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
                 
-                // Mark board as changed
-                markBoardChanged();
                 
                 dropZone.appendChild(draggedTeam);
                 draggedTeam.style.visibility = 'visible';
@@ -184,8 +190,6 @@ export function handleDrop(event) {
                 dropZone.classList.remove('correct', 'incorrect', 'misplaced');
                 originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
                 
-                // Mark board as changed
-                markBoardChanged();
                 
                 dropZone.appendChild(draggedTeam);
                 draggedTeam.style.visibility = 'visible';
@@ -207,8 +211,6 @@ export function handleDrop(event) {
             // Clear validation classes when adding new team
             dropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
-            // Mark board as changed
-            markBoardChanged();
             
             const teamDiv = document.createElement('div');
             teamDiv.className = 'placed-team';
@@ -241,7 +243,7 @@ export function handleDropHardMode(event) {
     event.preventDefault();
     const dropZone = event.target.closest('.drop-zone');
     
-    if (!dropZone) return;
+    if (!dropZone || isLocked(dropZone)) return;
     
     dropZone.classList.remove('drag-over');
     
@@ -260,8 +262,6 @@ export function handleDropHardMode(event) {
                 originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
             }
             
-            // Mark board as changed
-            markBoardChanged();
             
             dropZone.appendChild(draggedTeam);
             draggedTeam.style.visibility = 'visible';
@@ -281,8 +281,6 @@ export function handleDropHardMode(event) {
             // Clear validation classes
             dropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
-            // Mark board as changed
-            markBoardChanged();
             
             const teamDiv = document.createElement('div');
             teamDiv.className = 'placed-team';
@@ -348,8 +346,6 @@ export function handleTeamListDrop(event) {
                 // Clear validation classes when team is removed
                 originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
                 
-                // Mark board as changed
-                markBoardChanged();
                 
                 if (originalDropZone.classList.contains('hard-mode-zone')) {
                     if (originalDropZone.querySelectorAll('.placed-team').length === 0) {
@@ -404,7 +400,7 @@ export function handleTouchStart(event) {
  */
 export function handlePlacedTeamTouchStart(event) {
     const placedTeam = event.target.closest('.placed-team');
-    if (!placedTeam) return;
+    if (!placedTeam || isLocked(placedTeam.closest('.drop-zone'))) return;
     
     event.preventDefault();
     
@@ -501,7 +497,9 @@ function highlightDropZoneUnderTouch(touch) {
     for (const elem of elementsUnderTouch) {
         const dropZone = elem.closest('.drop-zone');
         if (dropZone) {
-            dropZone.classList.add('drag-over');
+            if (!isLocked(dropZone)) {
+                dropZone.classList.add('drag-over');
+            }
             return;
         }
         
@@ -537,7 +535,9 @@ export function handleTouchEnd(event) {
     for (const elem of elementsUnderTouch) {
         const dropZone = elem.closest('.drop-zone');
         if (dropZone) {
-            if (dropZone.classList.contains('hard-mode-zone')) {
+            if (isLocked(dropZone)) {
+                // Locked: leave the dragged team where it came from
+            } else if (dropZone.classList.contains('hard-mode-zone')) {
                 handleTouchDropHardMode(dropZone);
             } else {
                 handleTouchDrop(dropZone);
@@ -574,8 +574,6 @@ function handleTouchDrop(dropZone) {
             dropZone.classList.remove('correct', 'incorrect', 'misplaced');
             originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
-            // Mark board as changed
-            markBoardChanged();
             
             dropZone.appendChild(touchStartElement);
             touchStartElement.style.opacity = '1';
@@ -592,8 +590,6 @@ function handleTouchDrop(dropZone) {
                 originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
             }
             
-            // Mark board as changed
-            markBoardChanged();
             
             dropZone.appendChild(touchStartElement);
             touchStartElement.style.opacity = '1';
@@ -612,8 +608,6 @@ function handleTouchDrop(dropZone) {
         // Clear validation classes when adding new team
         dropZone.classList.remove('correct', 'incorrect', 'misplaced');
         
-        // Mark board as changed
-        markBoardChanged();
         
         const teamDiv = document.createElement('div');
         teamDiv.className = 'placed-team';
@@ -652,8 +646,6 @@ function handleTouchDropHardMode(dropZone) {
             originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
         }
         
-        // Mark board as changed
-        markBoardChanged();
         
         dropZone.appendChild(touchStartElement);
         touchStartElement.style.opacity = '1';
@@ -666,8 +658,6 @@ function handleTouchDropHardMode(dropZone) {
         }
     } else {
         // New team from team list
-        // Mark board as changed
-        markBoardChanged();
         
         const teamDiv = document.createElement('div');
         teamDiv.className = 'placed-team';
@@ -705,8 +695,6 @@ function handleTouchDropToTeamList() {
             // Clear validation classes when team is removed
             originalDropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
-            // Mark board as changed
-            markBoardChanged();
             
             if (originalDropZone.classList.contains('hard-mode-zone')) {
                 if (originalDropZone.querySelectorAll('.placed-team').length === 0) {

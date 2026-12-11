@@ -1,15 +1,34 @@
 /**
  * Game Logic
  * Core game rules, validation, and scoring logic
+ *
+ * Count rules for each submission:
+ * - Strike: at least one placed team the player never played for.
+ * - Ball: every placed team is one the player played for, but the order
+ *   (or, in hard mode, the number of teams) is wrong.
+ * - Foul: the board is identical to one already submitted this round. No penalty.
+ * - Fourth ball is a walk: one unsolved player is revealed and locked,
+ *   balls reset to zero, and the round continues.
+ * - Third strike ends the round.
  */
 
 import { teams } from './game-state.js';
-import { currentPlayers, strikes, balls, MAX_STRIKES, MAX_BALLS, hardMode, attemptHistory, gameWon, resultsReady, hasSubmittedCurrentState } from './game-state.js';
-import { setStrikes, setBalls, addAttempt, resetAttemptHistory, setGameWon, setResultsReady, setHasSubmittedCurrentState } from './game-state.js';
-import { showModal } from './ui-controller.js';
+import { currentPlayers, strikes, balls, MAX_STRIKES, MAX_BALLS, hardMode, attemptHistory, gameWon, resultsReady, submittedBoards } from './game-state.js';
+import { setStrikes, setBalls, addAttempt, resetAttemptHistory, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards } from './game-state.js';
+import { showModal, createPlacedTeam } from './ui-controller.js';
+
+const RESULT_CLASSES = ['correct', 'incorrect', 'misplaced'];
+const TEAM_RESULT_CLASSES = ['correct-team', 'incorrect-team', 'misplaced-team'];
+
+// Pending walk/win timers, cancelled if the round is reset
+let pendingTimers = [];
+
+function later(fn, ms) {
+    pendingTimers.push(setTimeout(fn, ms));
+}
 
 /**
- * Check all player team placements and provide feedback
+ * Check all player team placements and apply the count
  */
 export function checkPlacements() {
     // If results are ready, show the modal again
@@ -17,16 +36,35 @@ export function checkPlacements() {
         viewResults();
         return;
     }
-    
+
     // Don't allow checking if game is already won
     if (gameWon) {
         return;
     }
-    
-    if (hardMode) {
-        checkPlacementsHardMode();
-    } else {
-        checkPlacementsNormalMode();
+
+    const signature = getBoardSignature();
+    const result = hardMode ? gradeHardMode() : gradeNormalMode();
+
+    // Nothing on the board: nothing to call
+    if (!result.anyPlaced) {
+        return;
+    }
+
+    // Same board as an earlier submission: foul, no penalty
+    if (submittedBoards.has(signature)) {
+        showNotification('Foul ball!', 'You already submitted this board');
+        return;
+    }
+    addSubmittedBoard(signature);
+
+    if (result.allCorrect && result.allFilled) {
+        winGame();
+    } else if (result.hasIncorrect) {
+        addAttempt('strike');
+        addStrike();
+    } else if (result.hasMisplaced) {
+        addAttempt('ball');
+        addBall();
     }
 }
 
@@ -36,203 +74,152 @@ export function checkPlacements() {
 export function viewResults() {
     const shareText = attemptHistory.length > 0 ? generateShareableResults() : null;
     let message;
-    
+
     if (gameWon) {
         message = "Congratulations! All answers are correct!";
     } else if (strikes >= MAX_STRIKES) {
         message = "Strike 3! Game Over!";
-    } else if (balls >= MAX_BALLS) {
-        message = "Take your base!";
     } else {
         message = "Game Over!";
     }
-    
+
     showModal(message, true, shareText);
 }
 
 /**
- * Check placements in normal mode
+ * Get the drop zones belonging to a player, in order
  */
-function checkPlacementsNormalMode() {
-    const dropZones = document.querySelectorAll('.drop-zone');
-    let allCorrect = true;
-    let allFilled = true;
-    let hasIncorrect = false;
-    let hasMisplaced = false;
-
-    currentPlayers.forEach(player => {
-        const playerDropZones = Array.from(dropZones).filter(
-            dropZone => dropZone.dataset.playerName === player.name
-        );
-
-        playerDropZones.forEach((dropZone, index) => {
-            const teamLogo = dropZone.querySelector('img');
-            const teamLogoSrc = teamLogo ? teamLogo.src : '';
-
-            // Skip checking if the slot is empty
-            if (!teamLogoSrc) {
-                allFilled = false;
-                dropZone.classList.remove('correct', 'incorrect', 'misplaced');
-                return;
-            }
-
-            const correctTeam = teams.find(team => team.name === player.teams[index]);
-            const correctLogoSrc = correctTeam ? correctTeam.logo : '';
-
-            // Remove any previous classes
-            dropZone.classList.remove('correct', 'incorrect', 'misplaced');
-
-            if (teamLogoSrc === correctLogoSrc) {
-                // Team is correctly placed and in the correct order
-                dropZone.classList.add('correct');
-            } else if (player.teams.some(teamName => {
-                const team = teams.find(t => t.name === teamName);
-                return team && team.logo === teamLogoSrc;
-            })) {
-                // Team is correct for the player but in the wrong order
-                dropZone.classList.add('misplaced');
-                allCorrect = false;
-                hasMisplaced = true;
-            } else {
-                // Team is incorrect for the player
-                dropZone.classList.add('incorrect');
-                allCorrect = false;
-                hasIncorrect = true;
-            }
-        });
-    });
-
-    // Only add penalties if this board state hasn't been submitted before
-    if (!hasSubmittedCurrentState) {
-        // Show "Foul Ball!" notification if there are both misplaced and incorrect teams
-        if (hasMisplaced && hasIncorrect) {
-            showFoulBallNotification();
-        }
-        
-        // Add a ball if there are any misplaced teams (but no incorrect ones)
-        if (hasMisplaced && !hasIncorrect) {
-            addBall();
-            addAttempt('ball'); // Record ball attempt
-        }
-
-        // Add only one strike if there are any incorrect placements
-        if (hasIncorrect) {
-            addStrike();
-            addAttempt('strike'); // Record strike attempt
-        }
-        
-        // Mark that we've submitted this board state
-        setHasSubmittedCurrentState(true);
-    }
-
-    // Provide feedback if all answers are correct
-    if (allCorrect && allFilled) {
-        if (!gameWon) {
-            addAttempt('success'); // Record successful attempt
-            setGameWon(true); // Mark game as won
-            setResultsReady(true); // Enable view results
-            updateSubmitButton(); // Change button to "View Results"
-            viewResults(); // Automatically show results modal
-        }
-    }
+function getPlayerDropZones(player) {
+    return Array.from(document.querySelectorAll('.drop-zone')).filter(
+        zone => zone.dataset.playerName === player.name
+    );
 }
 
 /**
- * Check placements in hard mode
+ * Team names placed in a drop zone, in order
  */
-function checkPlacementsHardMode() {
-    const dropZones = document.querySelectorAll('.drop-zone.hard-mode-zone');
-    let allCorrect = true;
-    let allFilled = true;
-    let hasIncorrect = false;
-    let hasMisplaced = false;
+function getPlacedNames(zone) {
+    return Array.from(zone.querySelectorAll('.placed-team')).map(team => team.dataset.teamName);
+}
+
+/**
+ * A string that identifies the current board, used to detect repeat submissions
+ */
+function getBoardSignature() {
+    const board = currentPlayers.map(player =>
+        getPlayerDropZones(player).map(zone => getPlacedNames(zone))
+    );
+    return JSON.stringify({ hardMode, board });
+}
+
+/**
+ * Grade the board in normal mode: each slot is checked on its own
+ */
+function gradeNormalMode() {
+    const result = { allCorrect: true, allFilled: true, hasIncorrect: false, hasMisplaced: false, anyPlaced: false };
 
     currentPlayers.forEach(player => {
-        const playerDropZone = Array.from(dropZones).find(
-            dropZone => dropZone.dataset.playerName === player.name
-        );
+        getPlayerDropZones(player).forEach((zone, index) => {
+            zone.classList.remove(...RESULT_CLASSES);
+            const [placed] = getPlacedNames(zone);
 
-        if (!playerDropZone) return;
+            if (!placed) {
+                result.allFilled = false;
+                result.allCorrect = false;
+                return;
+            }
+            result.anyPlaced = true;
 
-        const placedTeams = playerDropZone.querySelectorAll('.placed-team');
-        
-        // Remove previous validation classes from teams
-        placedTeams.forEach(team => {
-            team.classList.remove('correct-team', 'incorrect-team', 'misplaced-team');
+            if (placed === player.teams[index]) {
+                zone.classList.add('correct');
+            } else if (player.teams.includes(placed)) {
+                zone.classList.add('misplaced');
+                result.allCorrect = false;
+                result.hasMisplaced = true;
+            } else {
+                zone.classList.add('incorrect');
+                result.allCorrect = false;
+                result.hasIncorrect = true;
+            }
         });
-        
-        const placedLogos = Array.from(placedTeams).map(team => team.querySelector('img').src);
+    });
 
-        // Check if player has the correct number of teams
-        if (placedLogos.length === 0) {
-            allFilled = false;
-            playerDropZone.classList.remove('correct', 'incorrect', 'misplaced');
+    return result;
+}
+
+/**
+ * Grade the board in hard mode: each player's whole lane is checked,
+ * and each placed team is marked so the player can see which ones are off
+ */
+function gradeHardMode() {
+    const result = { allCorrect: true, allFilled: true, hasIncorrect: false, hasMisplaced: false, anyPlaced: false };
+
+    currentPlayers.forEach(player => {
+        const [zone] = getPlayerDropZones(player);
+        if (!zone) return;
+
+        zone.classList.remove(...RESULT_CLASSES);
+        const placedTeams = Array.from(zone.querySelectorAll('.placed-team'));
+        const placedNames = placedTeams.map(team => team.dataset.teamName);
+
+        if (placedNames.length === 0) {
+            result.allFilled = false;
+            result.allCorrect = false;
             return;
         }
+        result.anyPlaced = true;
 
-        // Get the correct team logos in order
-        const correctLogos = player.teams.map(teamName => {
-            const team = teams.find(t => t.name === teamName);
-            return team ? team.logo : '';
+        placedTeams.forEach((team, index) => {
+            team.classList.remove(...TEAM_RESULT_CLASSES);
+            const name = placedNames[index];
+            if (!player.teams.includes(name)) {
+                team.classList.add('incorrect-team');
+            } else if (name === player.teams[index]) {
+                team.classList.add('correct-team');
+            } else {
+                team.classList.add('misplaced-team');
+            }
         });
 
-        // Check if all placed teams are correct and in the correct order
-        const isCorrectCount = placedLogos.length === correctLogos.length;
-        const isCorrectOrder = placedLogos.every((logo, index) => logo === correctLogos[index]);
+        const isExact = placedNames.length === player.teams.length &&
+            placedNames.every((name, index) => name === player.teams[index]);
+        const hasWrongTeam = placedNames.some(name => !player.teams.includes(name));
 
-        playerDropZone.classList.remove('correct', 'incorrect', 'misplaced');
-
-        if (isCorrectCount && isCorrectOrder) {
-            playerDropZone.classList.add('correct');
-            placedTeams.forEach(team => team.classList.add('correct-team'));
-        } else if (isCorrectCount && !isCorrectOrder) {
-            // Right teams, wrong order
-            playerDropZone.classList.add('misplaced');
-            allCorrect = false;
-            hasMisplaced = true;
-            placedTeams.forEach(team => team.classList.add('misplaced-team'));
+        if (isExact) {
+            zone.classList.add('correct');
+        } else if (hasWrongTeam) {
+            zone.classList.add('incorrect');
+            result.allCorrect = false;
+            result.hasIncorrect = true;
         } else {
-            // Wrong count or wrong teams
-            playerDropZone.classList.add('incorrect');
-            allCorrect = false;
-            hasIncorrect = true;
-            placedTeams.forEach(team => team.classList.add('incorrect-team'));
+            // Every team is right; only the order or the count is off
+            zone.classList.add('misplaced');
+            result.allCorrect = false;
+            result.hasMisplaced = true;
         }
     });
 
-    // Only add penalties if this board state hasn't been submitted before
-    if (!hasSubmittedCurrentState) {
-        // Show "Foul Ball!" notification if there are both misplaced and incorrect teams
-        if (hasMisplaced && hasIncorrect) {
-            showFoulBallNotification();
-        }
-        
-        // Add a ball if there are any misplaced teams (but no incorrect ones)
-        if (hasMisplaced && !hasIncorrect) {
-            addBall();
-            addAttempt('ball'); // Record ball attempt
-        }
+    return result;
+}
 
-        // Add only one strike if there are any incorrect placements
-        if (hasIncorrect) {
-            addStrike();
-            addAttempt('strike'); // Record strike attempt
-        }
-        
-        // Mark that we've submitted this board state
-        setHasSubmittedCurrentState(true);
-    }
+/**
+ * A player is solved when every one of their zones is graded correct
+ */
+function isPlayerSolved(player) {
+    const zones = getPlayerDropZones(player);
+    return zones.length > 0 && zones.every(zone => zone.classList.contains('correct'));
+}
 
-    // Provide feedback if all answers are correct
-    if (allCorrect && allFilled) {
-        if (!gameWon) {
-            addAttempt('success'); // Record successful attempt
-            setGameWon(true); // Mark game as won
-            setResultsReady(true); // Enable view results
-            updateSubmitButton(); // Change button to "View Results"
-            viewResults(); // Automatically show results modal
-        }
-    }
+/**
+ * Mark the round as won and show results
+ */
+function winGame() {
+    if (gameWon) return;
+    addAttempt('success');
+    setGameWon(true);
+    setResultsReady(true);
+    updateSubmitButton();
+    viewResults();
 }
 
 /**
@@ -240,68 +227,128 @@ function checkPlacementsHardMode() {
  */
 export function addStrike() {
     const strikeDots = document.querySelectorAll('.strike-dot');
-    
+
     if (strikes < MAX_STRIKES) {
         strikeDots[strikes].classList.remove('empty');
         strikeDots[strikes].classList.add('filled');
         setStrikes(strikes + 1);
     }
-    
+
     if (strikes >= MAX_STRIKES) {
         endGame();
     }
 }
 
 /**
- * Add a ball and update the UI
+ * Add a ball and update the UI. The fourth ball is a walk.
  */
 export function addBall() {
     const ballDots = document.querySelectorAll('.ball-dot');
-    
+
     if (balls < MAX_BALLS) {
         ballDots[balls].classList.remove('empty');
         ballDots[balls].classList.add('filled');
         setBalls(balls + 1);
     }
-    
+
     if (balls >= MAX_BALLS) {
-        endGame();
+        // Let the fourth bulb light up before the walk resets the count
+        later(takeWalk, 450);
     }
 }
 
 /**
- * End the game when player runs out of strikes or balls
+ * Walk: reveal and lock one unsolved player, reset balls, keep playing
+ */
+function takeWalk() {
+    addAttempt('walk');
+    resetBalls();
+
+    const unsolved = currentPlayers.filter(player => !isPlayerSolved(player));
+    if (unsolved.length === 0) return;
+
+    const player = unsolved[Math.floor(Math.random() * unsolved.length)];
+    revealPlayer(player);
+    showNotification('Walk!', `${player.name} revealed`);
+
+    if (currentPlayers.every(isPlayerSolved)) {
+        later(winGame, 1200);
+    }
+}
+
+/**
+ * Fill a player's zones with their real career, mark it correct, and lock it
+ */
+function revealPlayer(player) {
+    const zones = getPlayerDropZones(player);
+
+    const placeTeam = (zone, teamName) => {
+        const team = teams.find(t => t.name === teamName);
+        if (!team) return;
+        const placed = createPlacedTeam(zone, team.name, team.logo);
+        placed.draggable = false;
+        if (hardMode) placed.classList.add('correct-team');
+    };
+
+    if (hardMode) {
+        const [zone] = zones;
+        if (!zone) return;
+        zone.replaceChildren();
+        player.teams.forEach(teamName => placeTeam(zone, teamName));
+    } else {
+        zones.forEach((zone, index) => {
+            zone.replaceChildren();
+            placeTeam(zone, player.teams[index]);
+        });
+    }
+
+    zones.forEach(zone => {
+        zone.classList.remove('incorrect', 'misplaced');
+        zone.classList.add('filled', 'correct', 'locked');
+    });
+    zones[0]?.closest('.player-row')?.classList.add('walked');
+}
+
+/**
+ * Empty the ball bulbs
+ */
+function resetBalls() {
+    setBalls(0);
+    document.querySelectorAll('.ball-dot').forEach(dot => {
+        dot.classList.remove('filled');
+        dot.classList.add('empty');
+    });
+}
+
+/**
+ * End the game when the player strikes out
  */
 export function endGame() {
     setResultsReady(true); // Enable view results
-    updateSubmitButton(); // Change button to "View Results"
+    updateSubmitButton(); // Change button to "View results"
     viewResults(); // Automatically show results modal
 }
 
 /**
- * Reset strikes and balls to zero
+ * Reset the count and round state to zero
  */
 export function resetStrikes() {
     const strikeDots = document.querySelectorAll('.strike-dot');
-    const ballDots = document.querySelectorAll('.ball-dot');
-    
+
+    pendingTimers.forEach(clearTimeout);
+    pendingTimers = [];
     setStrikes(0);
-    setBalls(0);
+    resetBalls();
     resetAttemptHistory();
-    setGameWon(false); // Reset game won state
-    setResultsReady(false); // Reset results ready state
-    setHasSubmittedCurrentState(false); // Reset submission state
-    
+    resetSubmittedBoards();
+    setGameWon(false);
+    setResultsReady(false);
+
     strikeDots.forEach(dot => {
         dot.classList.remove('filled');
         dot.classList.add('empty');
     });
-    
-    ballDots.forEach(dot => {
-        dot.classList.remove('filled');
-        dot.classList.add('empty');
-    });
-    
+
     updateSubmitButton(); // Reset button to "Submit"
 }
 
@@ -333,41 +380,38 @@ function updateSubmitButton() {
  */
 function generateShareableResults() {
     const mode = hardMode ? " (Hard Mode)" : "";
-    
+    const icons = { success: '✅', strike: '⚾', ball: '🟡', walk: '🚶' };
+
     // Build the result string with ball-strike count (baseball style)
     let result = `Roster Relay${mode} (${balls}-${strikes})\n\n`;
-    
-    // Add attempt emojis
-    attemptHistory.forEach((attemptType) => {
-        if (attemptType === 'success') {
-            result += '✅'; // Success
-        } else if (attemptType === 'strike') {
-            result += '⚾'; // Strike (baseball)
-        } else if (attemptType === 'ball') {
-            result += '🟡'; // Ball (yellow circle)
-        }
+    attemptHistory.forEach(attemptType => {
+        result += icons[attemptType] || '';
     });
-    
+
     return result;
 }
 
 /**
- * Show the "Foul Ball!" notification with fade animation
+ * Flash a call (foul, walk) in the middle of the screen
  */
-function showFoulBallNotification() {
+function showNotification(title, detail = '') {
     const notification = document.getElementById('foulBallNotification');
-    
-    // Remove existing show class if present
+
+    notification.replaceChildren(document.createTextNode(title));
+    if (detail) {
+        const detailEl = document.createElement('span');
+        detailEl.className = 'notification-detail';
+        detailEl.textContent = detail;
+        notification.appendChild(detailEl);
+    }
+
+    // Restart the animation
     notification.classList.remove('show');
-    
-    // Force reflow to restart animation
     void notification.offsetWidth;
-    
-    // Add show class to trigger animation
     notification.classList.add('show');
-    
-    // Remove the show class after animation completes (2 seconds)
-    setTimeout(() => {
+
+    clearTimeout(showNotification.timer);
+    showNotification.timer = setTimeout(() => {
         notification.classList.remove('show');
     }, 2000);
 }
