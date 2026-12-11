@@ -22,7 +22,8 @@ import {
     handlePlacedTeamTouchStart,
     handleTouchMove,
     handleTouchEnd,
-    handleTouchCancel
+    handleTouchCancel,
+    createPlacedTeam
 } from './drag-drop.js';
 
 /**
@@ -358,27 +359,4 @@ function autoFillCorrectAnswers() {
             });
         }
     });
-}
-
-/**
- * Create a placed team element inside a drop zone and return it
- */
-export function createPlacedTeam(dropZone, teamName, teamLogo) {
-    const teamDiv = document.createElement('div');
-    teamDiv.className = 'placed-team';
-    teamDiv.dataset.teamName = teamName;
-    teamDiv.draggable = true;
-    
-    const teamLogoImg = document.createElement('img');
-    teamLogoImg.src = teamLogo;
-    teamLogoImg.alt = teamName;
-    teamLogoImg.className = 'team-logo';
-    
-    teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
-    teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
-    teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
-    
-    teamDiv.appendChild(teamLogoImg);
-    dropZone.appendChild(teamDiv);
-    return teamDiv;
 }

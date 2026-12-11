@@ -486,6 +486,52 @@ body.placing .drop-zone:not(.hard-mode-zone):not(.locked):hover:empty::before {
     cursor: grabbing;
 }
 
+/* Remove button: top-right corner of a placed team */
+.placed-team {
+    position: relative;
+}
+
+.remove-team {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    z-index: 1;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 0 1px;
+    border: 1.5px solid var(--surface);
+    border-radius: 50%;
+    background: var(--muted);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 0.15s ease;
+}
+
+/* Bigger hit area for fingers, without a bigger dot */
+.remove-team::before {
+    content: "";
+    position: absolute;
+    inset: -8px;
+}
+
+.remove-team:hover,
+.remove-team:focus-visible {
+    background: var(--red);
+}
+
+/* Only for placements that aren't green, and never on locked (walk) slots */
+.drop-zone.correct .remove-team,
+.drop-zone.locked .remove-team,
+.placed-team.correct-team .remove-team {
+    display: none;
+}
+
 .placed-team img {
     max-width: 100%;
     max-height: 100%;

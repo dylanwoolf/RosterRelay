@@ -4,9 +4,9 @@
  * then click a slot to put it there.
  */
 
-import { createPlacedTeam } from './ui-controller.js';
+import { createPlacedTeam } from './drag-drop.js';
 
-const DEFAULT_HINT = 'Drag a team onto a slot, or click a team and then a slot. Drag it back here to remove it.';
+const DEFAULT_HINT = 'Drag a team onto a slot, or click a team and then a slot. To remove one, click its × or drag it back here.';
 
 // The selected team: { name, logo }, or null
 let selectedTeam = null;
@@ -115,6 +115,8 @@ function handleBoardClick(event) {
 
 function activateOnKey(event, handler) {
     if (event.key !== 'Enter' && event.key !== ' ') return;
+    // Real buttons (like the remove x) handle their own keys
+    if (event.target.closest('button')) return;
     if (!event.target.closest('.team-item, .drop-zone')) return;
     event.preventDefault();
     handler(event);

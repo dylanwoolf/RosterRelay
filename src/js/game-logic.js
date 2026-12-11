@@ -15,7 +15,8 @@
 import { findTeam } from './game-state.js';
 import { currentPlayers, strikes, balls, MAX_STRIKES, MAX_BALLS, hardMode, attemptHistory, gameWon, resultsReady, submittedBoards } from './game-state.js';
 import { setStrikes, setBalls, addAttempt, resetAttemptHistory, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards } from './game-state.js';
-import { showModal, createPlacedTeam } from './ui-controller.js';
+import { showModal } from './ui-controller.js';
+import { createPlacedTeam } from './drag-drop.js';
 
 const RESULT_CLASSES = ['correct', 'incorrect', 'misplaced'];
 const TEAM_RESULT_CLASSES = ['correct-team', 'incorrect-team', 'misplaced-team'];

@@ -29,6 +29,63 @@ function isLocked(zone) {
     return Boolean(zone && zone.classList.contains('locked'));
 }
 
+// ==================== PLACED TEAMS ====================
+
+/**
+ * Create a placed team inside a drop zone and return it.
+ * Every way of placing a team (drag, touch, click, walk, testing mode) goes through here.
+ */
+export function createPlacedTeam(dropZone, teamName, teamLogo) {
+    const teamDiv = document.createElement('div');
+    teamDiv.className = 'placed-team';
+    teamDiv.dataset.teamName = teamName;
+    teamDiv.draggable = true;
+
+    const teamLogoImg = document.createElement('img');
+    teamLogoImg.src = teamLogo;
+    teamLogoImg.alt = teamName;
+    teamLogoImg.className = 'team-logo';
+
+    // Small x to take the team back off the board (hidden on green placements by CSS)
+    const removeButton = document.createElement('button');
+    removeButton.type = 'button';
+    removeButton.className = 'remove-team';
+    removeButton.setAttribute('aria-label', `Remove ${teamName}`);
+    removeButton.textContent = '×';
+    removeButton.draggable = false;
+    removeButton.addEventListener('click', handleRemoveClick);
+
+    teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
+    teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
+    teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
+
+    teamDiv.appendChild(teamLogoImg);
+    teamDiv.appendChild(removeButton);
+    dropZone.appendChild(teamDiv);
+    return teamDiv;
+}
+
+/**
+ * Remove a placed team from its drop zone
+ */
+export function removePlacedTeam(placedTeam) {
+    const zone = placedTeam.closest('.drop-zone');
+    if (!zone || isLocked(zone)) return;
+
+    placedTeam.remove();
+    zone.classList.remove('correct', 'incorrect', 'misplaced');
+    if (!zone.querySelector('.placed-team')) {
+        zone.classList.remove('filled');
+    }
+}
+
+function handleRemoveClick(event) {
+    // Don't let the click also place a selected team into this slot
+    event.stopPropagation();
+    event.preventDefault();
+    removePlacedTeam(event.currentTarget.closest('.placed-team'));
+}
+
 // ==================== DESKTOP DRAG HANDLERS ====================
 
 /**
@@ -212,22 +269,7 @@ export function handleDrop(event) {
             dropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
             
-            const teamDiv = document.createElement('div');
-            teamDiv.className = 'placed-team';
-            teamDiv.dataset.teamName = dragData.name;
-            teamDiv.draggable = true;
-            
-            const teamLogo = document.createElement('img');
-            teamLogo.src = dragData.logo;
-            teamLogo.alt = dragData.name;
-            teamLogo.className = 'team-logo';
-            
-            teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
-            teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
-            teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
-            
-            teamDiv.appendChild(teamLogo);
-            dropZone.appendChild(teamDiv);
+            createPlacedTeam(dropZone, dragData.name, dragData.logo);
             
             dropZone.classList.add('filled');
         }
@@ -282,22 +324,7 @@ export function handleDropHardMode(event) {
             dropZone.classList.remove('correct', 'incorrect', 'misplaced');
             
             
-            const teamDiv = document.createElement('div');
-            teamDiv.className = 'placed-team';
-            teamDiv.dataset.teamName = dragData.name;
-            teamDiv.draggable = true;
-            
-            const teamLogo = document.createElement('img');
-            teamLogo.src = dragData.logo;
-            teamLogo.alt = dragData.name;
-            teamLogo.className = 'team-logo';
-            
-            teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
-            teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
-            teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
-            
-            teamDiv.appendChild(teamLogo);
-            dropZone.appendChild(teamDiv);
+            createPlacedTeam(dropZone, dragData.name, dragData.logo);
             
             dropZone.classList.add('filled');
         }
@@ -401,8 +428,8 @@ export function handleTouchStart(event) {
 export function handlePlacedTeamTouchStart(event) {
     const placedTeam = event.target.closest('.placed-team');
     if (!placedTeam || isLocked(placedTeam.closest('.drop-zone'))) return;
-    // A team is selected for click-to-place: let the tap through as a click on the slot
-    if (document.body.classList.contains('placing')) return;
+    // A team is selected for click-to-place, or the tap is on the x: let it through as a click
+    if (document.body.classList.contains('placing') || event.target.closest('.remove-team')) return;
     
     event.preventDefault();
     
@@ -611,22 +638,7 @@ function handleTouchDrop(dropZone) {
         dropZone.classList.remove('correct', 'incorrect', 'misplaced');
         
         
-        const teamDiv = document.createElement('div');
-        teamDiv.className = 'placed-team';
-        teamDiv.dataset.teamName = touchDragData.name;
-        teamDiv.draggable = true;
-        
-        const teamLogo = document.createElement('img');
-        teamLogo.src = touchDragData.logo;
-        teamLogo.alt = touchDragData.name;
-        teamLogo.className = 'team-logo';
-        
-        teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
-        teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
-        teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
-        
-        teamDiv.appendChild(teamLogo);
-        dropZone.appendChild(teamDiv);
+        createPlacedTeam(dropZone, touchDragData.name, touchDragData.logo);
         dropZone.classList.add('filled');
     }
 }
@@ -661,22 +673,7 @@ function handleTouchDropHardMode(dropZone) {
     } else {
         // New team from team list
         
-        const teamDiv = document.createElement('div');
-        teamDiv.className = 'placed-team';
-        teamDiv.dataset.teamName = touchDragData.name;
-        teamDiv.draggable = true;
-        
-        const teamLogo = document.createElement('img');
-        teamLogo.src = touchDragData.logo;
-        teamLogo.alt = touchDragData.name;
-        teamLogo.className = 'team-logo';
-        
-        teamDiv.addEventListener('dragstart', handlePlacedTeamDragStart);
-        teamDiv.addEventListener('dragend', handlePlacedTeamDragEnd);
-        teamDiv.addEventListener('touchstart', handlePlacedTeamTouchStart, { passive: false });
-        
-        teamDiv.appendChild(teamLogo);
-        dropZone.appendChild(teamDiv);
+        createPlacedTeam(dropZone, touchDragData.name, touchDragData.logo);
         dropZone.classList.add('filled');
     }
     
