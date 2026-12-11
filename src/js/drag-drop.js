@@ -503,13 +503,28 @@ export function handleTouchMove(event) {
     updateTouchGhostPosition(touch);
     highlightDropZoneUnderTouch(touch);
     
-    // Auto-scroll when near edges
+    // Auto-scroll when near the top, or near the bottom of the board.
+    // On phones the tray is pinned over the bottom of the screen, so the
+    // bottom edge is the top of the tray, and the tray itself never scrolls the page.
     const scrollThreshold = 100;
+    const bottomEdge = getPinnedTrayTop();
     if (touch.clientY < scrollThreshold) {
         window.scrollBy(0, -10);
-    } else if (touch.clientY > window.innerHeight - scrollThreshold) {
+    } else if (touch.clientY < bottomEdge && touch.clientY > bottomEdge - scrollThreshold) {
         window.scrollBy(0, 10);
     }
+}
+
+/**
+ * Top of the tray when it is pinned to the bottom of the screen (phones),
+ * otherwise the bottom of the window
+ */
+function getPinnedTrayTop() {
+    const tray = document.querySelector('.tray');
+    if (tray && getComputedStyle(tray).position === 'fixed') {
+        return tray.getBoundingClientRect().top;
+    }
+    return window.innerHeight;
 }
 
 /**
@@ -524,6 +539,14 @@ function highlightDropZoneUnderTouch(touch) {
     const elementsUnderTouch = document.elementsFromPoint(touch.clientX, touch.clientY);
     
     for (const elem of elementsUnderTouch) {
+        // Over the tray: only "remove" applies, never a slot hidden behind it
+        if (elem.closest('.tray')) {
+            if (touchDragData && touchDragData.isPlacedTeam) {
+                document.getElementById('teamList').classList.add('drag-over-remove');
+            }
+            return;
+        }
+
         const dropZone = elem.closest('.drop-zone');
         if (dropZone) {
             if (!isLocked(dropZone)) {
@@ -562,6 +585,15 @@ export function handleTouchEnd(event) {
     let handled = false;
     
     for (const elem of elementsUnderTouch) {
+        // Released over the tray: remove a placed team, otherwise do nothing
+        if (elem.closest('.tray')) {
+            if (touchDragData && touchDragData.isPlacedTeam) {
+                handleTouchDropToTeamList();
+            }
+            handled = true;
+            break;
+        }
+
         const dropZone = elem.closest('.drop-zone');
         if (dropZone) {
             if (isLocked(dropZone)) {

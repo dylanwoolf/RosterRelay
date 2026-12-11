@@ -967,6 +967,63 @@ img[src$=".png"] {
     }
 }
 
+/* Phones: pin the logo tray to the bottom of the screen */
+@media (max-width: 600px) {
+    .container {
+        /* Room so the last player can scroll above the pinned tray */
+        padding-bottom: calc(200px + env(safe-area-inset-bottom));
+    }
+
+    .tray {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 500;
+        gap: 6px;
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        background: var(--surface);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -6px 18px rgba(19, 35, 63, 0.12);
+    }
+
+    .team-list {
+        max-height: 140px; /* about 2.5 rows, so the cut-off row says "scroll" */
+        padding: 0;
+        border: none;
+        border-radius: 0;
+        background: transparent;
+        overscroll-behavior: contain;
+    }
+
+    .team-list.drag-over-remove {
+        border-radius: var(--radius);
+        box-shadow: inset 0 0 0 2px var(--red);
+    }
+
+    /* Hint only while a team is selected; the toggle sits on the right */
+    .tray-hint {
+        display: none;
+        font-size: 0.85rem;
+        color: var(--target);
+        font-weight: 600;
+    }
+
+    body.placing .tray-hint {
+        display: block;
+    }
+
+    .tray-header {
+        flex-wrap: nowrap;
+        min-height: 26px;
+    }
+
+    .historical-label {
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+}
+
 @media (max-width: 380px) {
     #buttonContainer {
         grid-template-columns: repeat(2, 1fr);

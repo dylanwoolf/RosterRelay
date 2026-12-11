@@ -76,7 +76,8 @@ function selectTeam(team) {
     document.body.classList.add('placing');
     document.documentElement.style.setProperty('--selected-logo', `url("${team.logo}")`);
     refreshSelectionHighlight();
-    setHint(`Click a slot to place the ${team.name}. Press Esc to cancel.`);
+    const cancelTip = window.matchMedia('(pointer: fine)').matches ? ' Press Esc to cancel.' : '';
+    setHint(`Choose a slot for the ${team.name}.${cancelTip}`);
 }
 
 function handleTrayClick(event) {
