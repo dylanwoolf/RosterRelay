@@ -42,13 +42,6 @@
                     </label>
                     <label for="hardModeToggle" class="hard-mode-label">Hard mode</label>
                 </div>
-                <div class="historical-container">
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="historicalToggle">
-                        <span class="slider"></span>
-                    </label>
-                    <label for="historicalToggle" class="historical-label">Historical logos</label>
-                </div>
                 <div class="testing-mode-container">
                     <label class="toggle-switch">
                         <input type="checkbox" id="testingModeToggle">
@@ -70,7 +63,16 @@
         <main class="player-container" id="playerContainer"></main>
 
         <section class="tray">
-            <p class="tray-hint">Drag a team onto a slot. Drag it back here to remove it.</p>
+            <div class="tray-header">
+                <p class="tray-hint">Drag a team onto a slot. Drag it back here to remove it.</p>
+                <div class="historical-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="historicalToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <label for="historicalToggle" class="historical-label">Historical logos</label>
+                </div>
+            </div>
             <div class="team-list" id="teamList"></div>
         </section>
 

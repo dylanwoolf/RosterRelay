@@ -484,6 +484,23 @@ input:focus-visible + .slider {
     gap: 8px;
 }
 
+.tray-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.historical-container {
+    margin-left: auto;
+}
+
+/* Historical logos are PNGs on a white background: blend the white into tinted slots */
+img[src$=".png"] {
+    mix-blend-mode: multiply;
+}
+
 .tray-hint {
     margin: 0;
     font-size: 0.9rem;
