@@ -7,8 +7,9 @@
  * - Ball: every placed team is one the player played for, but the order
  *   (or, in hard mode, the number of teams) is wrong.
  * - Foul: the board is identical to one already submitted this round. No penalty.
- * - Fourth ball is a walk: the player whose order caused that ball is revealed
- *   and locked, balls reset to zero, and the round continues.
+ * - Fourth ball is a walk: the player who was out of order on the most of those
+ *   four balls is revealed and locked (ties go to the most recent), balls reset
+ *   to zero, and the round continues.
  * - Third strike ends the round.
  */
 
@@ -20,6 +21,9 @@ import { createPlacedTeam } from './drag-drop.js';
 
 const RESULT_CLASSES = ['correct', 'incorrect', 'misplaced'];
 const TEAM_RESULT_CLASSES = ['correct-team', 'incorrect-team', 'misplaced-team'];
+
+// Balls each player caused since the last walk: name -> { count, lastBall }
+let ballTally = new Map();
 
 // Pending walk/win timers, cancelled if the round is reset
 let pendingTimers = [];
@@ -65,8 +69,9 @@ export function checkPlacements() {
         addStrike();
     } else if (result.hasMisplaced) {
         addAttempt('ball');
-        // Capture now: the board may change before the walk runs
-        addBall(currentPlayers.filter(hasMisplacedTeam));
+        // Record who caused it now: the board may change before a walk runs
+        recordBall(currentPlayers.filter(hasMisplacedTeam));
+        addBall();
     }
 }
 
@@ -249,9 +254,20 @@ export function addStrike() {
 }
 
 /**
+ * Count one ball against every player who was out of order on it
+ */
+function recordBall(culprits) {
+    const ballNumber = balls + 1;
+    culprits.forEach(player => {
+        const entry = ballTally.get(player.name) || { count: 0, lastBall: 0 };
+        ballTally.set(player.name, { count: entry.count + 1, lastBall: ballNumber });
+    });
+}
+
+/**
  * Add a ball and update the UI. The fourth ball is a walk.
  */
-export function addBall(culprits = []) {
+export function addBall() {
     const ballDots = document.querySelectorAll('.ball-dot');
 
     if (balls < MAX_BALLS) {
@@ -262,30 +278,42 @@ export function addBall(culprits = []) {
 
     if (balls >= MAX_BALLS) {
         // Let the fourth bulb light up before the walk resets the count
-        later(() => takeWalk(culprits), 450);
+        later(takeWalk, 450);
     }
 }
 
 /**
- * Walk: reveal and lock the player who caused the fourth ball, reset balls, keep playing.
- * If several players caused it, one of them is picked at random.
+ * Walk: reveal and lock the player who caused the most of the four balls,
+ * reset balls, keep playing
  */
-function takeWalk(culprits) {
+function takeWalk() {
     addAttempt('walk');
+    const player = pickWalkPlayer();
     resetBalls();
+    if (!player) return;
 
-    const unsolved = currentPlayers.filter(player => !isPlayerSolved(player));
-    const unsolvedCulprits = culprits.filter(player => unsolved.includes(player));
-    const pool = unsolvedCulprits.length > 0 ? unsolvedCulprits : unsolved;
-    if (pool.length === 0) return;
-
-    const player = pool[Math.floor(Math.random() * pool.length)];
     revealPlayer(player);
     showNotification('Walk!', `${player.name} revealed`);
 
     if (currentPlayers.every(isPlayerSolved)) {
         later(winGame, 1200);
     }
+}
+
+/**
+ * The unsolved player with the most balls since the last walk; ties go to whoever
+ * was out of order most recently, then random. Falls back to any unsolved player.
+ */
+function pickWalkPlayer() {
+    const unsolved = currentPlayers.filter(player => !isPlayerSolved(player));
+    const ranked = unsolved
+        .filter(player => ballTally.has(player.name))
+        .map(player => ({ player, ...ballTally.get(player.name), tieBreak: Math.random() }))
+        .sort((a, b) => b.count - a.count || b.lastBall - a.lastBall || a.tieBreak - b.tieBreak);
+
+    if (ranked.length > 0) return ranked[0].player;
+    if (unsolved.length > 0) return unsolved[Math.floor(Math.random() * unsolved.length)];
+    return null;
 }
 
 /**
@@ -326,6 +354,7 @@ function revealPlayer(player) {
  */
 function resetBalls() {
     setBalls(0);
+    ballTally = new Map();
     document.querySelectorAll('.ball-dot').forEach(dot => {
         dot.classList.remove('filled');
         dot.classList.add('empty');
