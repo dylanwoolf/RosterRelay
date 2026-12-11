@@ -7,11 +7,11 @@
 export let players = [];
 export let currentPlayers = [];
 export let strikes = 0;
-export let balls = 0;
+export let rowBalls = new Map(); // Balls per player this round: name -> count
+export let walkedPlayers = new Set(); // Players revealed by a walk this round
 export let hardMode = false;
 export let testingMode = false;
 export let historicalLogos = false; // Team tray shows historical teams instead of current ones
-export let attemptHistory = []; // Track each submission attempt
 export let gameWon = false; // Track if game has been won
 export let resultsReady = false; // Track if results are ready to view
 export let submittedBoards = new Set(); // Every board submitted this round, to detect fouls
@@ -31,7 +31,7 @@ export let touchStartY = 0;
 
 // Constants
 export const MAX_STRIKES = 3;
-export const MAX_BALLS = 4; // Fourth ball is a walk
+export const MAX_BALLS = 4; // A player's fourth ball is a walk
 export const LONG_PRESS_DURATION = 200; // ms to hold before drag starts
 export const TOUCH_MOVE_THRESHOLD = 10; // pixels of movement allowed during long press
 
@@ -94,17 +94,19 @@ export function setStrikes(newStrikes) {
     strikes = newStrikes;
 }
 
-export function setBalls(newBalls) {
-    balls = newBalls;
+export function addRowBall(playerName) {
+    const count = (rowBalls.get(playerName) || 0) + 1;
+    rowBalls.set(playerName, count);
+    return count;
 }
 
-export function addAttempt(type) {
-    // type can be: 'success', 'strike', or 'ball'
-    attemptHistory.push(type);
+export function addWalkedPlayer(playerName) {
+    walkedPlayers.add(playerName);
 }
 
-export function resetAttemptHistory() {
-    attemptHistory = [];
+export function resetRowBalls() {
+    rowBalls = new Map();
+    walkedPlayers = new Set();
 }
 
 export function setGameWon(won) {

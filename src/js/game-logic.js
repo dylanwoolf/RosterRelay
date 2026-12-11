@@ -2,28 +2,24 @@
  * Game Logic
  * Core game rules, validation, and scoring logic
  *
- * Count rules for each submission:
- * - Strike: at least one placed team the player never played for.
- * - Ball: every placed team is one the player played for, but the order
- *   (or, in hard mode, the number of teams) is wrong.
+ * Each row (player) is judged on its own when the board is submitted:
+ * - A row with a team the player never played for is wrong. If any row is wrong,
+ *   the submission is a strike (one per submission). Third strike ends the round.
+ * - A row whose placed teams are all right, but in the wrong order (or, in hard
+ *   mode, the wrong number), gets a ball. Several rows can get a ball at once,
+ *   including on a submission that is also a strike.
+ * - A row's fourth ball is a walk: its teams are revealed and locked.
  * - Foul: the board is identical to one already submitted this round. No penalty.
- * - Fourth ball is a walk: the player who was out of order on the most of those
- *   four balls is revealed and locked (ties go to the most recent), balls reset
- *   to zero, and the round continues.
- * - Third strike ends the round.
  */
 
 import { findTeam } from './game-state.js';
-import { currentPlayers, strikes, balls, MAX_STRIKES, MAX_BALLS, hardMode, attemptHistory, gameWon, resultsReady, submittedBoards } from './game-state.js';
-import { setStrikes, setBalls, addAttempt, resetAttemptHistory, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards } from './game-state.js';
+import { currentPlayers, strikes, MAX_STRIKES, MAX_BALLS, hardMode, gameWon, resultsReady, submittedBoards, walkedPlayers } from './game-state.js';
+import { setStrikes, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards, addRowBall, addWalkedPlayer, resetRowBalls } from './game-state.js';
 import { showModal } from './ui-controller.js';
 import { createPlacedTeam } from './drag-drop.js';
 
 const RESULT_CLASSES = ['correct', 'incorrect', 'misplaced'];
 const TEAM_RESULT_CLASSES = ['correct-team', 'incorrect-team', 'misplaced-team'];
-
-// Balls each player caused since the last walk: name -> { count, lastBall }
-let ballTally = new Map();
 
 // Pending walk/win timers, cancelled if the round is reset
 let pendingTimers = [];
@@ -64,14 +60,23 @@ export function checkPlacements() {
 
     if (result.allCorrect && result.allFilled) {
         winGame();
-    } else if (result.hasIncorrect) {
-        addAttempt('strike');
+        return;
+    }
+
+    // Balls: every row that is only out of order gets one
+    const walkers = currentPlayers
+        .filter(isRowOutOfOrder)
+        .filter(player => giveRowBall(player) >= MAX_BALLS);
+
+    // Strike: any row with a wrong team
+    if (result.hasIncorrect) {
         addStrike();
-    } else if (result.hasMisplaced) {
-        addAttempt('ball');
-        // Record who caused it now: the board may change before a walk runs
-        recordBall(currentPlayers.filter(hasMisplacedTeam));
-        addBall();
+        if (strikes >= MAX_STRIKES) return; // struck out: no walks after the round ends
+    }
+
+    if (walkers.length > 0) {
+        // Let the fourth light come on before the walk fills the row
+        later(() => takeWalks(walkers), 450);
     }
 }
 
@@ -79,18 +84,28 @@ export function checkPlacements() {
  * View the results modal (can be called multiple times)
  */
 export function viewResults() {
-    const shareText = attemptHistory.length > 0 ? generateShareableResults() : null;
+    const walks = walkedPlayers.size;
     let message;
+    let subtitle = null;
 
     if (gameWon) {
-        message = "Congratulations! All answers are correct!";
+        message = walks > 0 ? "Board complete!" : "Congratulations! All answers are correct!";
+        subtitle = strikes === 0 && walks === 0 ? 'Perfect score! 🏆' : `Solved with ${describeCount()}`;
     } else if (strikes >= MAX_STRIKES) {
         message = "Strike 3! Game Over!";
     } else {
         message = "Game Over!";
     }
 
-    showModal(message, true, shareText);
+    showModal(message, true, generateShareableResults(), subtitle);
+}
+
+/**
+ * "1 strike and 2 walks", "no strikes and 1 walk", ...
+ */
+function describeCount() {
+    const plural = (n, word) => `${n === 0 ? 'no' : n} ${word}${n === 1 ? '' : 's'}`;
+    return `${plural(strikes, 'strike')} and ${plural(walkedPlayers.size, 'walk')}`;
 }
 
 /**
@@ -218,10 +233,12 @@ function isPlayerSolved(player) {
 }
 
 /**
- * A player caused a ball when any of their placed teams is in the wrong spot
+ * A row earns a ball when it has a team in the wrong spot and no team the player never played for
  */
-function hasMisplacedTeam(player) {
-    return getPlayerDropZones(player).some(zone => zone.classList.contains('misplaced'));
+function isRowOutOfOrder(player) {
+    const zones = getPlayerDropZones(player);
+    return zones.some(zone => zone.classList.contains('misplaced')) &&
+        !zones.some(zone => zone.classList.contains('incorrect'));
 }
 
 /**
@@ -229,7 +246,6 @@ function hasMisplacedTeam(player) {
  */
 function winGame() {
     if (gameWon) return;
-    addAttempt('success');
     setGameWon(true);
     setResultsReady(true);
     updateSubmitButton();
@@ -254,66 +270,35 @@ export function addStrike() {
 }
 
 /**
- * Count one ball against every player who was out of order on it
+ * Give a row one ball and light it. Returns the row's new ball count.
  */
-function recordBall(culprits) {
-    const ballNumber = balls + 1;
-    culprits.forEach(player => {
-        const entry = ballTally.get(player.name) || { count: 0, lastBall: 0 };
-        ballTally.set(player.name, { count: entry.count + 1, lastBall: ballNumber });
+function giveRowBall(player) {
+    const count = Math.min(addRowBall(player.name), MAX_BALLS);
+    const row = getPlayerDropZones(player)[0]?.closest('.player-row');
+    const lights = row ? row.querySelectorAll('.row-ball') : [];
+    if (lights[count - 1]) lights[count - 1].classList.add('filled');
+    row?.querySelector('.row-balls')?.setAttribute('aria-label', `Balls: ${count} of ${MAX_BALLS}`);
+    return count;
+}
+
+/**
+ * Walk: reveal and lock each row that reached four balls, then keep playing
+ */
+function takeWalks(players) {
+    const toReveal = players.filter(player => !isPlayerSolved(player));
+    if (toReveal.length === 0) return;
+
+    toReveal.forEach(player => {
+        revealPlayer(player);
+        addWalkedPlayer(player.name);
     });
-}
-
-/**
- * Add a ball and update the UI. The fourth ball is a walk.
- */
-export function addBall() {
-    const ballDots = document.querySelectorAll('.ball-dot');
-
-    if (balls < MAX_BALLS) {
-        ballDots[balls].classList.remove('empty');
-        ballDots[balls].classList.add('filled');
-        setBalls(balls + 1);
-    }
-
-    if (balls >= MAX_BALLS) {
-        // Let the fourth bulb light up before the walk resets the count
-        later(takeWalk, 450);
-    }
-}
-
-/**
- * Walk: reveal and lock the player who caused the most of the four balls,
- * reset balls, keep playing
- */
-function takeWalk() {
-    addAttempt('walk');
-    const player = pickWalkPlayer();
-    resetBalls();
-    if (!player) return;
-
-    revealPlayer(player);
-    showNotification('Walk!', `${player.name} revealed`);
+    const names = toReveal.map(player => player.name);
+    const detail = names.length === 1 ? `${names[0]} revealed` : `${names.slice(0, -1).join(', ')} and ${names.at(-1)} revealed`;
+    showNotification('Walk!', detail);
 
     if (currentPlayers.every(isPlayerSolved)) {
         later(winGame, 1200);
     }
-}
-
-/**
- * The unsolved player with the most balls since the last walk; ties go to whoever
- * was out of order most recently, then random. Falls back to any unsolved player.
- */
-function pickWalkPlayer() {
-    const unsolved = currentPlayers.filter(player => !isPlayerSolved(player));
-    const ranked = unsolved
-        .filter(player => ballTally.has(player.name))
-        .map(player => ({ player, ...ballTally.get(player.name), tieBreak: Math.random() }))
-        .sort((a, b) => b.count - a.count || b.lastBall - a.lastBall || a.tieBreak - b.tieBreak);
-
-    if (ranked.length > 0) return ranked[0].player;
-    if (unsolved.length > 0) return unsolved[Math.floor(Math.random() * unsolved.length)];
-    return null;
 }
 
 /**
@@ -350,15 +335,12 @@ function revealPlayer(player) {
 }
 
 /**
- * Empty the ball bulbs
+ * Clear every row's balls and walks, and turn off the lights
  */
 function resetBalls() {
-    setBalls(0);
-    ballTally = new Map();
-    document.querySelectorAll('.ball-dot').forEach(dot => {
-        dot.classList.remove('filled');
-        dot.classList.add('empty');
-    });
+    resetRowBalls();
+    document.querySelectorAll('.row-ball').forEach(light => light.classList.remove('filled'));
+    document.querySelectorAll('.row-balls').forEach(lights => lights.setAttribute('aria-label', `Balls: 0 of ${MAX_BALLS}`));
 }
 
 /**
@@ -380,7 +362,6 @@ export function resetStrikes() {
     pendingTimers = [];
     setStrikes(0);
     resetBalls();
-    resetAttemptHistory();
     resetSubmittedBoards();
     setGameWon(false);
     setResultsReady(false);
@@ -417,19 +398,18 @@ function updateSubmitButton() {
 }
 
 /**
- * Generate shareable results in Wordle-style format
+ * Shareable results: strikes, then one icon per player in board order
+ * (✅ solved, 🚶 revealed by a walk, ⬜ not solved)
  */
 function generateShareableResults() {
     const mode = hardMode ? " (Hard Mode)" : "";
-    const icons = { success: '✅', strike: '⚾', ball: '🟡', walk: '🚶' };
+    const strikeLine = strikes > 0 ? '⚾'.repeat(strikes) : 'none';
+    const players = currentPlayers.map(player => {
+        if (walkedPlayers.has(player.name)) return '🚶';
+        return isPlayerSolved(player) ? '✅' : '⬜';
+    }).join(' ');
 
-    // Build the result string with ball-strike count (baseball style)
-    let result = `Roster Relay${mode} (${balls}-${strikes})\n\n`;
-    attemptHistory.forEach(attemptType => {
-        result += icons[attemptType] || '';
-    });
-
-    return result;
+    return `Roster Relay${mode}\nStrikes: ${strikeLine}\n${players}`;
 }
 
 /**

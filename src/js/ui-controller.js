@@ -3,7 +3,7 @@
  * Handles all DOM manipulation and UI updates
  */
 
-import { teams, historicalTeams, findTeam, currentPlayers, hardMode, testingMode, historicalLogos } from './game-state.js';
+import { teams, historicalTeams, findTeam, currentPlayers, hardMode, testingMode, historicalLogos, rowBalls, MAX_BALLS } from './game-state.js';
 import { setCurrentPlayers } from './game-state.js';
 import { getRandomSubset, clearElement, getTestingPlayers } from './utils.js';
 import {
@@ -73,7 +73,11 @@ function renderPlayerRows(playersList, container) {
         
         const nameDiv = document.createElement('div');
         nameDiv.className = 'player-name';
-        nameDiv.textContent = player.name;
+        const nameText = document.createElement('span');
+        nameText.className = 'player-name-text';
+        nameText.textContent = player.name;
+        nameDiv.appendChild(nameText);
+        nameDiv.appendChild(createRowBallLights(rowBalls.get(player.name) || 0));
         
         const dropZonesDiv = document.createElement('div');
         dropZonesDiv.className = 'drop-zone-container';
@@ -90,6 +94,22 @@ function renderPlayerRows(playersList, container) {
         playerRow.appendChild(dropZonesDiv);
         container.appendChild(playerRow);
     });
+}
+
+/**
+ * The row's four ball lights, with the first `lit` turned on
+ */
+function createRowBallLights(lit) {
+    const lights = document.createElement('span');
+    lights.className = 'row-balls';
+    lights.setAttribute('role', 'img');
+    lights.setAttribute('aria-label', `Balls: ${lit} of ${MAX_BALLS}`);
+    for (let i = 0; i < MAX_BALLS; i++) {
+        const light = document.createElement('span');
+        light.className = i < lit ? 'row-ball filled' : 'row-ball';
+        lights.appendChild(light);
+    }
+    return lights;
 }
 
 /**
@@ -262,23 +282,22 @@ const closeButton = document.getElementById('closeModal');
 /**
  * Show modal with message
  */
-export function showModal(message, showButtons = false, shareText = null) {
+export function showModal(message, showButtons = false, shareText = null, subtitle = null) {
     const modalMessage = document.getElementById('modalMessage');
     const modalButtons = document.getElementById('modalButtons');
-    
-    // Check if this is a success message
-    const isSuccess = message.toLowerCase().includes('correct') || message.toLowerCase().includes('congratulations');
     
     // Always get share elements
     const shareDisplay = document.getElementById('shareDisplay');
     const shareTextElement = document.getElementById('shareText');
     const copyButton = document.getElementById('copyResultsButton');
     
-    // Set the message with subtitle for success
-    if (isSuccess) {
-        modalMessage.innerHTML = message + '<span class="modal-subtitle">Perfect score! 🏆</span>';
-    } else {
-        modalMessage.textContent = message;
+    // Message, with an optional subtitle underneath
+    modalMessage.textContent = message;
+    if (subtitle) {
+        const subtitleEl = document.createElement('span');
+        subtitleEl.className = 'modal-subtitle';
+        subtitleEl.textContent = subtitle;
+        modalMessage.appendChild(subtitleEl);
     }
     
     // Show share text if provided (for all end-game scenarios)

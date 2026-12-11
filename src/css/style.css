@@ -124,12 +124,6 @@ h1 {
     transition: background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.ball-dot.filled {
-    background: #FFC233;
-    box-shadow: 0 0 10px rgba(255, 194, 51, 0.75), inset 0 -2px 3px rgba(0, 0, 0, 0.15);
-    animation: bulbOn 0.35s ease;
-}
-
 .strike-dot.filled {
     background: #FF3B4E;
     box-shadow: 0 0 10px rgba(255, 59, 78, 0.75), inset 0 -2px 3px rgba(0, 0, 0, 0.15);
@@ -306,10 +300,35 @@ input:focus-visible + .slider {
 }
 
 .player-name {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
     font-family: var(--display);
     font-weight: 600;
     font-size: 1.35rem;
     line-height: 1.1;
+}
+
+/* Each row's own ball count: four small lights, amber when lit */
+.row-balls {
+    display: inline-flex;
+    gap: 4px;
+}
+
+.row-ball {
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid #C3CDD8;
+    border-radius: 50%;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.row-ball.filled {
+    background: var(--amber);
+    border-color: var(--amber);
+    box-shadow: 0 0 6px rgba(224, 161, 0, 0.55);
+    animation: bulbOn 0.35s ease;
 }
 
 .drop-zone-container {
@@ -421,7 +440,6 @@ body.placing .drop-zone:not(.hard-mode-zone):not(.locked):hover:empty::before {
 .player-row.walked .player-name::after {
     content: "Revealed by walk";
     display: block;
-    margin-top: 2px;
     font-family: var(--body);
     font-weight: 500;
     font-size: 0.85rem;
@@ -997,8 +1015,10 @@ img[src$=".png"] {
     #buttonContainer {
         display: flex;
         flex: 1;
+        flex-wrap: nowrap;
         justify-content: flex-end;
         gap: 4px;
+        min-width: 0;
     }
 
     #buttonContainer button {
@@ -1024,6 +1044,10 @@ img[src$=".png"] {
     }
 
     .player-name {
+        flex-direction: row;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 10px;
         font-size: 1.1rem;
     }
 
@@ -1264,6 +1288,30 @@ img[src$=".png"] {
     #buttonContainer button {
         padding: 0 7px;
         font-size: 0.82rem;
+    }
+}
+
+/* Smallest phones (320px): keep the controls on one line */
+@media (max-width: 340px) {
+    .toolbar {
+        gap: 6px;
+    }
+
+    .hard-mode-container {
+        gap: 6px;
+    }
+
+    #buttonContainer {
+        gap: 2px;
+    }
+
+    #buttonContainer button {
+        padding: 0 6px;
+        font-size: 0.78rem;
+    }
+
+    #submitButton {
+        padding: 0 10px;
     }
 }
 

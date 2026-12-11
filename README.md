@@ -22,7 +22,7 @@
 - ⚡ **Real-Time Feedback** - Instant visual feedback for correct, incorrect, and misplaced team selections
 - 🔄 **Dynamic Players** - Generate a new set of random players with one click
 - 🎲 **Hard Mode** - Challenge yourself without knowing how many teams each player has played for
-- 📊 **Balls & Strikes** - Every submission is called a ball, strike, or foul; four balls earns a walk
+- 📊 **Balls & Strikes** - Strikes for the whole round, and four balls per player before a walk reveals them
 
 ### Technical Features
 - 📱 **Fully Responsive** - Optimized for mobile, tablet, and desktop
@@ -38,11 +38,12 @@
    - **On phones** - Tap a slot and pick its team from the panel that slides up (or type to filter). The picker moves on to the next empty slot by itself
 3. **Order Matters** - Place teams in chronological order from left to right
 4. **Submit Your Answer** - Click "Submit" to check your placements
-5. **The Count** - Each submission is called like a pitch:
-   - **Strike** - At least one team that player never played for. Three strikes ends the round.
-   - **Ball** - Every team is right; only the order (or, in Hard Mode, the number of teams) is wrong.
+5. **The Count** - Each submission is judged row by row:
+   - **Strike** - At least one team a player never played for. One strike per submission; three strikes ends the round.
+   - **Ball** - Each row whose teams are all right but out of order (or, in Hard Mode, the wrong number) gets a ball. Every player row has its own four ball lights.
+   - **Walk** - A row's fourth ball reveals and locks that player's teams, and play continues.
    - **Foul** - You submitted a board you already submitted. No penalty.
-   - **Walk** - The fourth ball reveals and locks the player who was out of order on the most of those four balls (ties go to the most recent), resets the balls, and play continues.
+   - **Results** - Show your strikes and one icon per player: ✅ solved, 🚶 revealed by a walk, ⬜ not solved.
 6. **Hard Mode (Optional)** - Toggle for an extra challenge where you don't see the number of teams
 
 ### Game Controls
