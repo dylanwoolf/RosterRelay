@@ -41,7 +41,7 @@
    - **Strike** - At least one team that player never played for. Three strikes ends the round.
    - **Ball** - Every team is right; only the order (or, in Hard Mode, the number of teams) is wrong.
    - **Foul** - You submitted a board you already submitted. No penalty.
-   - **Walk** - The fourth ball reveals and locks one unsolved player, resets the balls, and play continues.
+   - **Walk** - The fourth ball reveals and locks the player whose order caused it, resets the balls, and play continues.
 6. **Hard Mode (Optional)** - Toggle for an extra challenge where you don't see the number of teams
 
 ### Game Controls

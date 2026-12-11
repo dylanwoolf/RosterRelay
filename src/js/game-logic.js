@@ -7,8 +7,8 @@
  * - Ball: every placed team is one the player played for, but the order
  *   (or, in hard mode, the number of teams) is wrong.
  * - Foul: the board is identical to one already submitted this round. No penalty.
- * - Fourth ball is a walk: one unsolved player is revealed and locked,
- *   balls reset to zero, and the round continues.
+ * - Fourth ball is a walk: the player whose order caused that ball is revealed
+ *   and locked, balls reset to zero, and the round continues.
  * - Third strike ends the round.
  */
 
@@ -64,7 +64,8 @@ export function checkPlacements() {
         addStrike();
     } else if (result.hasMisplaced) {
         addAttempt('ball');
-        addBall();
+        // Capture now: the board may change before the walk runs
+        addBall(currentPlayers.filter(hasMisplacedTeam));
     }
 }
 
@@ -211,6 +212,13 @@ function isPlayerSolved(player) {
 }
 
 /**
+ * A player caused a ball when any of their placed teams is in the wrong spot
+ */
+function hasMisplacedTeam(player) {
+    return getPlayerDropZones(player).some(zone => zone.classList.contains('misplaced'));
+}
+
+/**
  * Mark the round as won and show results
  */
 function winGame() {
@@ -242,7 +250,7 @@ export function addStrike() {
 /**
  * Add a ball and update the UI. The fourth ball is a walk.
  */
-export function addBall() {
+export function addBall(culprits = []) {
     const ballDots = document.querySelectorAll('.ball-dot');
 
     if (balls < MAX_BALLS) {
@@ -253,21 +261,24 @@ export function addBall() {
 
     if (balls >= MAX_BALLS) {
         // Let the fourth bulb light up before the walk resets the count
-        later(takeWalk, 450);
+        later(() => takeWalk(culprits), 450);
     }
 }
 
 /**
- * Walk: reveal and lock one unsolved player, reset balls, keep playing
+ * Walk: reveal and lock the player who caused the fourth ball, reset balls, keep playing.
+ * If several players caused it, one of them is picked at random.
  */
-function takeWalk() {
+function takeWalk(culprits) {
     addAttempt('walk');
     resetBalls();
 
     const unsolved = currentPlayers.filter(player => !isPlayerSolved(player));
-    if (unsolved.length === 0) return;
+    const unsolvedCulprits = culprits.filter(player => unsolved.includes(player));
+    const pool = unsolvedCulprits.length > 0 ? unsolvedCulprits : unsolved;
+    if (pool.length === 0) return;
 
-    const player = unsolved[Math.floor(Math.random() * unsolved.length)];
+    const player = pool[Math.floor(Math.random() * pool.length)];
     revealPlayer(player);
     showNotification('Walk!', `${player.name} revealed`);
 
