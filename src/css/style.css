@@ -14,6 +14,9 @@
     --red: #C8102E;         /* incorrect / strike */
     --red-tint: #FBE5E8;
 
+    --target: #2563EB;      /* slot you're about to place into */
+    --target-tint: #DCE7FF;
+
     --board: #13233F;       /* scoreboard panel */
     --bulb-off: #2B3E60;
 
@@ -352,11 +355,35 @@ input:focus-visible + .slider {
     background: var(--surface);
 }
 
-.drop-zone.drag-over {
+/* Click-to-place: open slots invite a click while a team is selected */
+body.placing .drop-zone:not(.locked) {
+    cursor: pointer;
+    border-color: #9DB4E3;
+}
+
+body.placing .drop-zone:not(.locked) .placed-team {
+    cursor: pointer;
+}
+
+/* Target slot, whether dragging over it or hovering with a team selected */
+.drop-zone.drag-over,
+body.placing .drop-zone:not(.locked):hover,
+body.placing .drop-zone:not(.locked):focus-visible {
     border-style: solid;
-    border-color: var(--ink);
-    background: #E6ECF4;
+    border-color: var(--target);
+    background: var(--target-tint);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.2);
     transform: scale(1.04);
+}
+
+/* Preview the selected logo in an empty slot */
+body.placing .drop-zone:not(.hard-mode-zone):not(.locked):hover:empty::before {
+    content: "";
+    width: 40px;
+    height: 40px;
+    background: var(--selected-logo) center / contain no-repeat;
+    opacity: 0.45;
+    mix-blend-mode: multiply;
 }
 
 /* Results */
@@ -539,6 +566,11 @@ img[src$=".png"] {
 
 .team-item:hover {
     background: var(--slot);
+}
+
+.team-item.selected {
+    background: var(--target-tint);
+    box-shadow: inset 0 0 0 2px var(--target);
 }
 
 .team-item:active {

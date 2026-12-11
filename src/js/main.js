@@ -17,6 +17,7 @@ import {
 } from './ui-controller.js';
 import { checkPlacements, resetStrikes, enableSubmitButton } from './game-logic.js';
 import { setupScrollHandling } from './drag-drop.js';
+import { setupClickToPlace, clearSelection, refreshSelectionHighlight } from './click-place.js';
 
 /**
  * Initialize the application
@@ -33,6 +34,7 @@ async function initialize() {
     displayPlayers(loadedPlayers);
     displayTeams();
     setupScrollHandling();
+    setupClickToPlace();
     
     // Initialize modal
     initializeModal();
@@ -94,6 +96,7 @@ function handleHardModeToggle(e) {
 function handleHistoricalToggle(e) {
     setHistoricalLogos(e.target.checked);
     renderTeamTray();
+    refreshSelectionHighlight();
 }
 
 /**
@@ -123,6 +126,7 @@ function handleTestingModeToggle(e) {
  * Handle "Get New Players" button
  */
 async function handleNewPlayers() {
+    clearSelection();
     resetStrikes();
     enableSubmitButton();
     const loadedPlayers = await loadPlayerData();
@@ -141,6 +145,7 @@ function handleClear() {
  * Handle "Restart" button - clears board and strikes, keeps same players
  */
 function handleRestart() {
+    clearSelection();
     resetStrikes();
     enableSubmitButton();
     clearAllDropZones();
@@ -158,6 +163,7 @@ function handleSubmit() {
  */
 async function handleModalNewPlayers() {
     hideModal();
+    clearSelection();
     resetStrikes();
     enableSubmitButton();
     const loadedPlayers = await loadPlayerData();
@@ -170,6 +176,7 @@ async function handleModalNewPlayers() {
  */
 function handleModalRestart() {
     hideModal();
+    clearSelection();
     resetStrikes();
     enableSubmitButton();
     clearAllDropZones();

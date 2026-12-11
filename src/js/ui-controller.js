@@ -95,10 +95,12 @@ function renderPlayerRows(playersList, container) {
  * Create drop zones for normal mode
  */
 function createNormalModeDropZones(container, player) {
-    player.teams.forEach(() => {
+    player.teams.forEach((_, index) => {
         const dropZone = document.createElement('div');
         dropZone.className = 'drop-zone';
         dropZone.dataset.playerName = player.name;
+        dropZone.tabIndex = 0;
+        dropZone.setAttribute('aria-label', `${player.name}, team ${index + 1}`);
         dropZone.addEventListener('dragover', handleDragOver);
         dropZone.addEventListener('dragleave', handleDragLeave);
         dropZone.addEventListener('drop', handleDrop);
@@ -113,6 +115,8 @@ function createHardModeDropZone(container, playerName) {
     const dropZone = document.createElement('div');
     dropZone.className = 'drop-zone hard-mode-zone';
     dropZone.dataset.playerName = playerName;
+    dropZone.tabIndex = 0;
+    dropZone.setAttribute('aria-label', `${playerName}, teams`);
     dropZone.addEventListener('dragover', handleDragOver);
     dropZone.addEventListener('dragleave', handleDragLeave);
     dropZone.addEventListener('drop', handleDropHardMode);
@@ -151,6 +155,11 @@ export function renderTeamTray() {
         const teamDiv = document.createElement('div');
         teamDiv.className = 'team-item';
         teamDiv.draggable = true;
+        teamDiv.dataset.teamName = team.name;
+        teamDiv.tabIndex = 0;
+        teamDiv.setAttribute('role', 'button');
+        teamDiv.setAttribute('aria-label', team.name);
+        teamDiv.setAttribute('aria-pressed', 'false');
 
         const teamLogo = document.createElement('img');
         teamLogo.src = team.logo;

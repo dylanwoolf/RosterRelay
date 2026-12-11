@@ -401,6 +401,8 @@ export function handleTouchStart(event) {
 export function handlePlacedTeamTouchStart(event) {
     const placedTeam = event.target.closest('.placed-team');
     if (!placedTeam || isLocked(placedTeam.closest('.drop-zone'))) return;
+    // A team is selected for click-to-place: let the tap through as a click on the slot
+    if (document.body.classList.contains('placing')) return;
     
     event.preventDefault();
     
