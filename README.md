@@ -35,6 +35,7 @@
 
 1. **View the Players** - Five random MLB players appear with empty drop zones for their career teams
 2. **Place Team Logos** - Drag team logos from the bottom list into the correct slots, or click a logo and then click a slot
+   - **On phones** - Tap a slot and pick its team from the panel that slides up (or type to filter). The picker moves on to the next empty slot by itself
 3. **Order Matters** - Place teams in chronological order from left to right
 4. **Submit Your Answer** - Click "Submit" to check your placements
 5. **The Count** - Each submission is called like a pitch:

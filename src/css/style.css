@@ -863,6 +863,25 @@ img[src$=".png"] {
     to { opacity: 1; transform: translate(-50%, -50%); }
 }
 
+/* Wrapper for the masthead and toolbar (sticky on phones) */
+.topbar {
+    display: flex;
+    flex-direction: column;
+    gap: inherit;
+}
+
+/* Phone-only pieces: hidden on wider screens */
+.board-hint,
+.sheet-header,
+.team-filter {
+    display: none;
+}
+
+/* Tray teams outside the current era or filter */
+.team-item[hidden] {
+    display: none;
+}
+
 /* ==================== RESPONSIVE ==================== */
 @media (max-width: 820px) {
     .container {
@@ -880,82 +899,338 @@ img[src$=".png"] {
     }
 }
 
+/* Phones: one-screen board, sticky top bar, and a team picker that slides up */
 @media (max-width: 600px) {
-    h1 {
-        font-size: 2.5rem;
+    .wide-only {
+        display: none;
     }
 
-    #gameDescription {
-        font-size: 0.95rem;
+    .container {
+        padding: 0 12px calc(24px + env(safe-area-inset-bottom));
+        gap: 10px;
+    }
+
+    /* Room under the board for the open picker, so every slot can scroll above it */
+    body.picking .container {
+        padding-bottom: calc(var(--sheet-height, 320px) + 16px);
+    }
+
+    /* Sticky top bar: title and count, then the controls */
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 400;
+        gap: 8px;
+        margin: 0 -12px;
+        padding: 10px 12px 8px;
+        background: var(--field);
+        border-bottom: 1px solid var(--line);
     }
 
     .masthead {
-        flex-direction: column;
-        gap: 14px;
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    h1 {
+        font-size: 1.6rem;
+    }
+
+    #gameDescription {
+        display: none;
     }
 
     .outs-balls-container {
-        width: 100%;
-        justify-content: space-around;
+        width: auto;
         gap: 12px;
-        padding: 10px 12px;
+        padding: 6px 10px;
+    }
+
+    .outs, .balls {
+        gap: 5px;
+    }
+
+    .outs p, .balls p {
+        margin-right: 2px;
+        font-size: 0.95rem;
     }
 
     .dot {
+        width: 12px;
+        height: 12px;
+    }
+
+    .toolbar {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        align-items: center;
+        gap: 8px;
+        padding-top: 0;
+    }
+
+    .toggles {
+        flex-shrink: 0;
+        gap: 10px;
+    }
+
+    .toggle-switch {
+        width: 38px;
+        height: 22px;
+    }
+
+    .slider:before {
         width: 16px;
         height: 16px;
     }
 
-    .toolbar {
-        flex-direction: column;
-        align-items: stretch;
+    input:checked + .slider:before {
+        transform: translateX(16px);
+    }
+
+    .hard-mode-label {
+        font-size: 0.9rem;
     }
 
     #buttonContainer {
-        display: grid;
-        grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
-        gap: 6px;
+        display: flex;
+        flex: 1;
+        justify-content: flex-end;
+        gap: 4px;
     }
 
     #buttonContainer button {
+        height: 34px;
+        padding: 0 10px;
+        font-size: 0.88rem;
         white-space: nowrap;
-        padding: 0 6px;
-        font-size: 0.9rem;
     }
 
     #submitButton {
         min-width: 0;
+        padding: 0 14px;
     }
 
+    /* Board: every player and slot fits on one screen, slots line up in columns */
     .player-container {
-        padding: 2px 14px;
+        padding: 0 12px;
+    }
+
+    .player-row {
+        gap: 6px;
+        padding: 10px 0;
     }
 
     .player-name {
-        font-size: 1.2rem;
+        font-size: 1.1rem;
+    }
+
+    .drop-zone-container {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
     }
 
     .drop-zone:not(.hard-mode-zone) {
-        width: 64px;
-        height: 54px;
+        width: auto;
+        height: 44px;
+    }
+
+    .drop-zone:not(.hard-mode-zone):empty::before {
+        font-size: 0.95rem;
+    }
+
+    .hard-mode-zone {
+        grid-column: 1 / -1;
+        min-height: 48px;
+        gap: 4px;
+        padding: 4px;
+    }
+
+    .hard-mode-zone .placed-team {
+        width: 44px;
+        height: 38px;
+    }
+
+    .team-logo,
+    .placed-team-logo {
+        width: 30px;
+        height: 30px;
+    }
+
+    /* A short touch on a placed team scrolls or opens the picker; a long press drags */
+    .placed-team {
+        padding: 3px;
+        touch-action: auto;
+    }
+
+    .remove-team {
+        top: -7px;
+        right: -7px;
+        width: 18px;
+        height: 18px;
+        font-size: 12px;
+    }
+
+    .board-hint {
+        display: block;
+        margin: 0;
+        text-align: center;
+        font-size: 0.85rem;
+        color: var(--muted);
+    }
+
+    body.picking .board-hint {
+        visibility: hidden;
+    }
+
+    /* The slot the picker is filling */
+    .drop-zone.active-slot {
+        border-style: solid;
+        border-color: var(--target);
+        background: var(--target-tint);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
+    }
+
+    /* Picker sheet: the tray, hidden until a slot is tapped */
+    .tray {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 500;
+        gap: 8px;
+        padding: 12px 12px calc(12px + env(safe-area-inset-bottom));
+        background: var(--surface);
+        border-radius: 16px 16px 0 0;
+        box-shadow: 0 -10px 30px rgba(19, 35, 63, 0.18);
+        transform: translateY(105%);
+        visibility: hidden;
+        transition: transform 0.22s ease, visibility 0s linear 0.22s;
+    }
+
+    body.picking .tray {
+        transform: none;
+        visibility: visible;
+        transition: transform 0.22s ease, visibility 0s;
+    }
+
+    .sheet-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .sheet-title {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        overflow: hidden;
+        font-family: var(--display);
+        font-weight: 600;
+        font-size: 1.15rem;
+        line-height: 1.15;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .sheet-remove {
+        height: 32px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        color: var(--red);
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .sheet-remove[hidden] {
+        display: none;
+    }
+
+    .sheet-close {
+        width: 32px;
+        height: 32px;
+        padding: 0 0 2px;
+        border: none;
+        border-radius: 50%;
+        background: var(--slot);
+        color: var(--ink);
+        font-size: 22px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .tray-header {
+        flex-wrap: nowrap;
+        gap: 10px;
+    }
+
+    .tray-hint {
+        display: none;
+    }
+
+    .team-filter {
+        display: block;
+        flex: 1;
+        min-width: 0;
+        height: 38px;
+        padding: 0 12px;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--slot);
+        color: var(--ink);
+        font: inherit;
+        font-size: 16px; /* 16px stops iOS zooming in on focus */
+    }
+
+    .team-filter:focus {
+        outline: none;
+        border-color: var(--target);
+        background: var(--surface);
+    }
+
+    .historical-container {
+        flex-shrink: 0;
+        gap: 6px;
+        margin-left: 0;
+    }
+
+    .historical-label {
+        font-size: 0.88rem;
+        white-space: nowrap;
     }
 
     .team-list {
-        grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+        grid-template-columns: repeat(6, 1fr);
+        align-content: start;
         gap: 4px;
-        padding: 8px;
-        max-height: 200px;
+        /* Fixed height so the sheet doesn't jump while filtering */
+        height: min(176px, 30vh);
+        padding: 0;
         overflow-y: auto;
+        overscroll-behavior: contain;
+        border: none;
+        border-radius: 0;
+        background: transparent;
     }
 
     .team-item {
         height: 52px;
     }
 
-    .team-logo,
-    .placed-team-logo {
+    .team-list .team-logo {
         width: 36px;
         height: 36px;
+    }
+
+    .team-list.drag-over-remove {
+        border-radius: var(--radius);
+        box-shadow: inset 0 0 0 2px var(--red);
     }
 
     .modal-buttons {
@@ -967,75 +1242,28 @@ img[src$=".png"] {
     }
 }
 
-/* Phones: pin the logo tray to the bottom of the screen */
-@media (max-width: 600px) {
-    .container {
-        /* Room so the last player can scroll above the pinned tray */
-        padding-bottom: calc(200px + env(safe-area-inset-bottom));
-    }
-
-    .tray {
-        position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        z-index: 500;
-        gap: 6px;
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        background: var(--surface);
-        border-top: 1px solid var(--line);
-        box-shadow: 0 -6px 18px rgba(19, 35, 63, 0.12);
-    }
-
-    .team-list {
-        max-height: 140px; /* about 2.5 rows, so the cut-off row says "scroll" */
-        padding: 0;
-        border: none;
-        border-radius: 0;
-        background: transparent;
-        overscroll-behavior: contain;
-    }
-
-    .team-list.drag-over-remove {
-        border-radius: var(--radius);
-        box-shadow: inset 0 0 0 2px var(--red);
-    }
-
-    /* Hint only while a team is selected; the toggle sits on the right */
-    .tray-hint {
-        display: none;
-        font-size: 0.85rem;
-        color: var(--target);
-        font-weight: 600;
-    }
-
-    body.placing .tray-hint {
-        display: block;
-    }
-
-    .tray-header {
-        flex-wrap: nowrap;
-        min-height: 26px;
-    }
-
-    .historical-label {
-        font-size: 0.85rem;
-        white-space: nowrap;
-    }
-}
-
 @media (max-width: 380px) {
-    #buttonContainer {
-        grid-template-columns: repeat(2, 1fr);
+    h1 {
+        font-size: 1.4rem;
     }
 
-    .drop-zone:not(.hard-mode-zone) {
-        width: 56px;
-        height: 50px;
+    .outs-balls-container {
+        gap: 8px;
+        padding: 6px 8px;
     }
 
     .outs p, .balls p {
-        font-size: 1rem;
+        font-size: 0.85rem;
+    }
+
+    .dot {
+        width: 10px;
+        height: 10px;
+    }
+
+    #buttonContainer button {
+        padding: 0 7px;
+        font-size: 0.82rem;
     }
 }
 

@@ -11,66 +11,75 @@
 </head>
 <body>
     <div class="container">
-        <header class="masthead">
-            <div class="masthead-text">
-                <h1>Roster Relay</h1>
-                <p id="gameDescription">Drag each player's teams into the slots, earliest first.</p>
-            </div>
-            <div class="outs-balls-container" aria-label="Count">
-                <div class="balls">
-                    <p>Balls</p>
-                    <span class="dot ball-dot empty"></span>
-                    <span class="dot ball-dot empty"></span>
-                    <span class="dot ball-dot empty"></span>
-                    <span class="dot ball-dot empty"></span>
+        <div class="topbar">
+            <header class="masthead">
+                <div class="masthead-text">
+                    <h1>Roster Relay</h1>
+                    <p id="gameDescription">Drag each player's teams into the slots, earliest first.</p>
                 </div>
-                <div class="outs">
-                    <p>Strikes</p>
-                    <span class="dot strike-dot empty"></span>
-                    <span class="dot strike-dot empty"></span>
-                    <span class="dot strike-dot empty"></span>
+                <div class="outs-balls-container" aria-label="Count">
+                    <div class="balls">
+                        <p>Balls</p>
+                        <span class="dot ball-dot empty"></span>
+                        <span class="dot ball-dot empty"></span>
+                        <span class="dot ball-dot empty"></span>
+                        <span class="dot ball-dot empty"></span>
+                    </div>
+                    <div class="outs">
+                        <p>Strikes</p>
+                        <span class="dot strike-dot empty"></span>
+                        <span class="dot strike-dot empty"></span>
+                        <span class="dot strike-dot empty"></span>
+                    </div>
                 </div>
-            </div>
-        </header>
+            </header>
 
-        <div class="toolbar">
-            <div class="toggles">
-                <div class="hard-mode-container">
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="hardModeToggle">
-                        <span class="slider"></span>
-                    </label>
-                    <label for="hardModeToggle" class="hard-mode-label">Hard mode</label>
+            <div class="toolbar">
+                <div class="toggles">
+                    <div class="hard-mode-container">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="hardModeToggle">
+                            <span class="slider"></span>
+                        </label>
+                        <label for="hardModeToggle" class="hard-mode-label">Hard<span class="wide-only"> mode</span></label>
+                    </div>
+                    <div class="testing-mode-container">
+                        <label class="toggle-switch">
+                            <input type="checkbox" id="testingModeToggle">
+                            <span class="slider testing"></span>
+                        </label>
+                        <label for="testingModeToggle" class="testing-mode-label">Testing mode</label>
+                    </div>
                 </div>
-                <div class="testing-mode-container">
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="testingModeToggle">
-                        <span class="slider testing"></span>
-                    </label>
-                    <label for="testingModeToggle" class="testing-mode-label">Testing mode</label>
+                <div id="buttonContainer">
+                    <button class="inline" id="newPlayersButton">New<span class="wide-only"> players</span></button>
+                    <button class="inline" id="clearButton">Clear</button>
+                    <button class="inline" id="restartButton">Restart</button>
+                    <button class="inline" id="submitButton">Submit</button>
                 </div>
-            </div>
-            <div id="buttonContainer">
-                <button class="inline" id="newPlayersButton">New players</button>
-                <button class="inline" id="clearButton">Clear</button>
-                <button class="inline" id="restartButton">Restart</button>
-                <button class="inline" id="submitButton">Submit</button>
             </div>
         </div>
 
         <div id="foulBallNotification" class="foul-ball-notification">Foul ball!</div>
 
         <main class="player-container" id="playerContainer"></main>
+        <p class="board-hint">Tap a slot to pick its team. Earliest team first.</p>
 
-        <section class="tray">
+        <section class="tray" aria-label="Teams">
+            <div class="sheet-header">
+                <p class="sheet-title" id="sheetTitle" aria-live="polite"></p>
+                <button type="button" class="sheet-remove" id="sheetRemove">Remove</button>
+                <button type="button" class="sheet-close" id="sheetClose" aria-label="Close">&times;</button>
+            </div>
             <div class="tray-header">
                 <p class="tray-hint" aria-live="polite">Drag a team onto a slot, or click a team and then a slot. To remove one, click its × or drag it back here.</p>
+                <input type="search" class="team-filter" id="teamFilter" placeholder="Type a team" aria-label="Filter teams" autocomplete="off" enterkeyhint="done">
                 <div class="historical-container">
                     <label class="toggle-switch">
                         <input type="checkbox" id="historicalToggle">
                         <span class="slider"></span>
                     </label>
-                    <label for="historicalToggle" class="historical-label">Historical logos</label>
+                    <label for="historicalToggle" class="historical-label">Historical<span class="wide-only"> logos</span></label>
                 </div>
             </div>
             <div class="team-list" id="teamList"></div>

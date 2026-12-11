@@ -144,19 +144,23 @@ export function displayTeams() {
 }
 
 /**
- * Fill the team tray with current or historical teams. Placed teams on the board are untouched.
+ * Fill the team tray with every team, current and historical.
+ * Which ones show is decided by updateTrayVisibility. Placed teams on the board are untouched.
  */
 export function renderTeamTray() {
     const teamList = document.getElementById("teamList");
     clearElement(teamList);
-    teamList.classList.toggle('historical', historicalLogos);
 
-    const trayTeams = historicalLogos ? historicalTeams : teams;
+    const trayTeams = [
+        ...teams.map(team => ({ ...team, era: 'current' })),
+        ...historicalTeams.map(team => ({ ...team, era: 'historical' }))
+    ];
     trayTeams.forEach(team => {
         const teamDiv = document.createElement('div');
         teamDiv.className = 'team-item';
         teamDiv.draggable = true;
         teamDiv.dataset.teamName = team.name;
+        teamDiv.dataset.era = team.era;
         teamDiv.tabIndex = 0;
         teamDiv.setAttribute('role', 'button');
         teamDiv.setAttribute('aria-label', team.name);
@@ -185,6 +189,27 @@ export function renderTeamTray() {
         teamDiv.appendChild(teamLogo);
         teamList.appendChild(teamDiv);
     });
+
+    updateTrayVisibility();
+}
+
+/**
+ * Show the tray's current or historical teams, or, while filtering,
+ * every team (of either era) whose name matches the filter text
+ */
+export function updateTrayVisibility(filterText = '') {
+    const query = normalizeName(filterText);
+    const era = historicalLogos ? 'historical' : 'current';
+    document.querySelectorAll('#teamList .team-item').forEach(item => {
+        item.hidden = query
+            ? !normalizeName(item.dataset.teamName).includes(query)
+            : item.dataset.era !== era;
+    });
+}
+
+// Lowercase, no accents or punctuation, so "st louis" matches "St. Louis Cardinals"
+function normalizeName(text) {
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
 }
 
 /**

@@ -17,7 +17,7 @@ import {
 } from './ui-controller.js';
 import { checkPlacements, resetStrikes, enableSubmitButton } from './game-logic.js';
 import { setupScrollHandling } from './drag-drop.js';
-import { setupClickToPlace, clearSelection, refreshSelectionHighlight } from './click-place.js';
+import { setupClickToPlace, resetPlacement, refreshTrayState } from './click-place.js';
 
 /**
  * Initialize the application
@@ -71,6 +71,7 @@ function setupEventListeners() {
  * Handle hard mode toggle
  */
 function handleHardModeToggle(e) {
+    resetPlacement();
     setHardMode(e.target.checked);
     
     // Clear all drop zones
@@ -96,13 +97,14 @@ function handleHardModeToggle(e) {
 function handleHistoricalToggle(e) {
     setHistoricalLogos(e.target.checked);
     renderTeamTray();
-    refreshSelectionHighlight();
+    refreshTrayState();
 }
 
 /**
  * Handle testing mode toggle
  */
 function handleTestingModeToggle(e) {
+    resetPlacement();
     setTestingMode(e.target.checked);
     
     // Clear all drop zones
@@ -126,7 +128,7 @@ function handleTestingModeToggle(e) {
  * Handle "Get New Players" button
  */
 async function handleNewPlayers() {
-    clearSelection();
+    resetPlacement();
     resetStrikes();
     enableSubmitButton();
     const loadedPlayers = await loadPlayerData();
@@ -145,7 +147,7 @@ function handleClear() {
  * Handle "Restart" button - clears board and strikes, keeps same players
  */
 function handleRestart() {
-    clearSelection();
+    resetPlacement();
     resetStrikes();
     enableSubmitButton();
     clearAllDropZones();
@@ -163,7 +165,7 @@ function handleSubmit() {
  */
 async function handleModalNewPlayers() {
     hideModal();
-    clearSelection();
+    resetPlacement();
     resetStrikes();
     enableSubmitButton();
     const loadedPlayers = await loadPlayerData();
@@ -176,7 +178,7 @@ async function handleModalNewPlayers() {
  */
 function handleModalRestart() {
     hideModal();
-    clearSelection();
+    resetPlacement();
     resetStrikes();
     enableSubmitButton();
     clearAllDropZones();

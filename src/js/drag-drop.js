@@ -430,10 +430,32 @@ export function handlePlacedTeamTouchStart(event) {
     if (!placedTeam || isLocked(placedTeam.closest('.drop-zone'))) return;
     // A team is selected for click-to-place, or the tap is on the x: let it through as a click
     if (document.body.classList.contains('placing') || event.target.closest('.remove-team')) return;
-    
-    event.preventDefault();
-    
+
     const teamLogo = placedTeam.querySelector('img');
+
+    // Phones: a tap opens the team picker for this slot, so dragging needs a long press
+    // (the same as tray logos), and a short touch can still scroll the page
+    if (window.matchMedia('(max-width: 600px)').matches) {
+        const touch = event.touches[0];
+        setTouchStartPosition(touch.clientX, touch.clientY);
+        setTouchStartElement(placedTeam);
+        setTouchDragData({
+            name: placedTeam.dataset.teamName,
+            logo: teamLogo.src,
+            isPlacedTeam: true
+        });
+        const timer = setTimeout(() => {
+            placedTeam.style.opacity = '0.3';
+            createTouchGhost(teamLogo.src, { clientX: touchStartX, clientY: touchStartY });
+            setIsDragging(true);
+            vibrate();
+        }, LONG_PRESS_DURATION);
+        setTouchLongPressTimer(timer);
+        return;
+    }
+
+    event.preventDefault();
+
     setTouchDragData({
         name: placedTeam.dataset.teamName,
         logo: teamLogo.src,
@@ -516,13 +538,16 @@ export function handleTouchMove(event) {
 }
 
 /**
- * Top of the tray when it is pinned to the bottom of the screen (phones),
+ * Top of the tray when it is open as a sheet at the bottom of the screen (phones),
  * otherwise the bottom of the window
  */
 function getPinnedTrayTop() {
     const tray = document.querySelector('.tray');
-    if (tray && getComputedStyle(tray).position === 'fixed') {
-        return tray.getBoundingClientRect().top;
+    if (tray) {
+        const style = getComputedStyle(tray);
+        if (style.position === 'fixed' && style.visibility !== 'hidden') {
+            return Math.min(tray.getBoundingClientRect().top, window.innerHeight);
+        }
     }
     return window.innerHeight;
 }
