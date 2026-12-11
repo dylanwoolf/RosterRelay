@@ -154,6 +154,7 @@ h1 {
 }
 
 .hard-mode-container,
+.historical-container,
 .testing-mode-container {
     display: flex;
     align-items: center;
@@ -161,6 +162,7 @@ h1 {
 }
 
 .hard-mode-label,
+.historical-label,
 .testing-mode-label {
     font-weight: 600;
     font-size: 0.95rem;

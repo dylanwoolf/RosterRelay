@@ -50,6 +50,7 @@
 - **Clear** - Remove incorrect answers while keeping correct ones
 - **Restart** - Clear everything and start over with the same players
 - **Submit** - Check your answers
+- **Historical logos** - Swap the team tray to historical teams (currently the Montreal Expos). Your board stays as it is, so switch over, drag the team in, and switch back
 
 ## 🚀 Getting Started
 

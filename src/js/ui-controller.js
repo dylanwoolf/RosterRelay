@@ -3,7 +3,7 @@
  * Handles all DOM manipulation and UI updates
  */
 
-import { teams, currentPlayers, hardMode, testingMode } from './game-state.js';
+import { teams, historicalTeams, findTeam, currentPlayers, hardMode, testingMode, historicalLogos } from './game-state.js';
 import { setCurrentPlayers } from './game-state.js';
 import { getRandomSubset, clearElement, getTestingPlayers } from './utils.js';
 import {
@@ -120,11 +120,10 @@ function createHardModeDropZone(container, playerName) {
 }
 
 /**
- * Display all team logos in the team list
+ * Set up the team tray once: drop/remove listeners, touch listeners, and the first render
  */
 export function displayTeams() {
     const teamList = document.getElementById("teamList");
-    clearElement(teamList);
     
     // Setup team list as drop zone for removing teams
     teamList.addEventListener('dragover', handleTeamListDragOver);
@@ -135,8 +134,20 @@ export function displayTeams() {
     document.addEventListener('touchmove', handleTouchMove, { passive: false });
     document.addEventListener('touchend', handleTouchEnd, { passive: false });
     document.addEventListener('touchcancel', handleTouchCancel, { passive: false });
-    
-    teams.forEach(team => {
+
+    renderTeamTray();
+}
+
+/**
+ * Fill the team tray with current or historical teams. Placed teams on the board are untouched.
+ */
+export function renderTeamTray() {
+    const teamList = document.getElementById("teamList");
+    clearElement(teamList);
+    teamList.classList.toggle('historical', historicalLogos);
+
+    const trayTeams = historicalLogos ? historicalTeams : teams;
+    trayTeams.forEach(team => {
         const teamDiv = document.createElement('div');
         teamDiv.className = 'team-item';
         teamDiv.draggable = true;
@@ -317,7 +328,7 @@ function autoFillCorrectAnswers() {
             const hardModeZone = dropZones[0];
             if (hardModeZone && hardModeZone.classList.contains('hard-mode-zone')) {
                 player.teams.forEach(teamName => {
-                    const team = teams.find(t => t.name === teamName);
+                    const team = findTeam(teamName);
                     if (team) {
                         createPlacedTeam(hardModeZone, team.name, team.logo);
                     }
@@ -329,7 +340,7 @@ function autoFillCorrectAnswers() {
             dropZones.forEach((dropZone, index) => {
                 if (index < player.teams.length) {
                     const teamName = player.teams[index];
-                    const team = teams.find(t => t.name === teamName);
+                    const team = findTeam(teamName);
                     if (team) {
                         createPlacedTeam(dropZone, team.name, team.logo);
                         dropZone.classList.add('filled');

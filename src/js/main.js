@@ -3,12 +3,13 @@
  * Initializes the game and sets up event listeners
  */
 
-import { setPlayers, setHardMode, setTestingMode } from './game-state.js';
+import { setPlayers, setHardMode, setTestingMode, setHistoricalLogos } from './game-state.js';
 import { loadPlayerData } from './utils.js';
 import {
     displayPlayers,
     displayPlayersWithoutRefresh,
     displayTeams,
+    renderTeamTray,
     clearDropZones,
     clearAllDropZones,
     initializeModal,
@@ -47,6 +48,9 @@ function setupEventListeners() {
     // Hard mode toggle
     document.getElementById('hardModeToggle').addEventListener('change', handleHardModeToggle);
     
+    // Historical logos toggle
+    document.getElementById('historicalToggle').addEventListener('change', handleHistoricalToggle);
+    
     // Testing mode toggle
     document.getElementById('testingModeToggle').addEventListener('change', handleTestingModeToggle);
     
@@ -82,6 +86,14 @@ function handleHardModeToggle(e) {
     
     // Redisplay the same players in the new mode
     displayPlayersWithoutRefresh();
+}
+
+/**
+ * Handle historical logos toggle: swap the team tray only, keep the board as is
+ */
+function handleHistoricalToggle(e) {
+    setHistoricalLogos(e.target.checked);
+    renderTeamTray();
 }
 
 /**

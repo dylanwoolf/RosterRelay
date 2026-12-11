@@ -10,6 +10,7 @@ export let strikes = 0;
 export let balls = 0;
 export let hardMode = false;
 export let testingMode = false;
+export let historicalLogos = false; // Team tray shows historical teams instead of current ones
 export let attemptHistory = []; // Track each submission attempt
 export let gameWon = false; // Track if game has been won
 export let resultsReady = false; // Track if results are ready to view
@@ -68,6 +69,18 @@ export const teams = [
     { name: "Washington Nationals", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/WSN.svg" }
 ];
 
+// Historical teams, shown in the tray when "Historical logos" is on
+export const historicalTeams = [
+    { name: "Montreal Expos", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/MON-1969.png" }
+];
+
+/**
+ * Look up a team by name across current and historical teams
+ */
+export function findTeam(name) {
+    return teams.find(team => team.name === name) || historicalTeams.find(team => team.name === name);
+}
+
 // State setters
 export function setPlayers(newPlayers) {
     players = newPlayers;
@@ -116,6 +129,10 @@ export function setHardMode(mode) {
 
 export function setTestingMode(mode) {
     testingMode = mode;
+}
+
+export function setHistoricalLogos(on) {
+    historicalLogos = on;
 }
 
 export function setIsDragging(dragging) {

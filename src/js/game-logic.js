@@ -12,7 +12,7 @@
  * - Third strike ends the round.
  */
 
-import { teams } from './game-state.js';
+import { findTeam } from './game-state.js';
 import { currentPlayers, strikes, balls, MAX_STRIKES, MAX_BALLS, hardMode, attemptHistory, gameWon, resultsReady, submittedBoards } from './game-state.js';
 import { setStrikes, setBalls, addAttempt, resetAttemptHistory, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards } from './game-state.js';
 import { showModal, createPlacedTeam } from './ui-controller.js';
@@ -294,7 +294,7 @@ function revealPlayer(player) {
     const zones = getPlayerDropZones(player);
 
     const placeTeam = (zone, teamName) => {
-        const team = teams.find(t => t.name === teamName);
+        const team = findTeam(teamName);
         if (!team) return;
         const placed = createPlacedTeam(zone, team.name, team.logo);
         placed.draggable = false;
