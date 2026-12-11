@@ -320,7 +320,7 @@ export function enableSubmitButton() {
 function updateSubmitButton() {
     const submitButton = document.querySelector('#submitButton');
     if (resultsReady) {
-        submitButton.textContent = 'View Results';
+        submitButton.textContent = 'View results';
         submitButton.classList.add('view-results');
     } else {
         submitButton.textContent = 'Submit';

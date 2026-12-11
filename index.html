@@ -4,65 +4,83 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Roster Relay Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="src/css/style.css">
 </head>
 <body>
     <div class="container">
-        <!-- <div class="score">Score: <span id="score">0</span></div> -->
-        <h1>Roster Relay</h1>
-        <p id="gameDescription">Place the teams that each player has played on, in order</p>
-        <div id="buttonContainer">
-            <button class="inline" id="newPlayersButton">Get New Players</button>
-            <button class="inline" id="clearButton">Clear</button>
-            <button class="inline" id="restartButton">Restart</button>
-            <button class="inline" id="submitButton">Submit</button>
-        </div>
-        <div class="outs-balls-container">
-            <div class="balls">
-                <p><strong>Balls:</strong></p>
-                <span class="dot ball-dot empty"></span>
-                <span class="dot ball-dot empty"></span>
-                <span class="dot ball-dot empty"></span>
-                <span class="dot ball-dot empty"></span>
+        <header class="masthead">
+            <div class="masthead-text">
+                <h1>Roster Relay</h1>
+                <p id="gameDescription">Drag each player's teams into the slots, earliest first.</p>
             </div>
-            <div class="outs">
-                <p><strong>Strikes:</strong></p>
-                <span class="dot strike-dot empty"></span>
-                <span class="dot strike-dot empty"></span>
-                <span class="dot strike-dot empty"></span>
+            <div class="outs-balls-container" aria-label="Count">
+                <div class="balls">
+                    <p>Balls</p>
+                    <span class="dot ball-dot empty"></span>
+                    <span class="dot ball-dot empty"></span>
+                    <span class="dot ball-dot empty"></span>
+                    <span class="dot ball-dot empty"></span>
+                </div>
+                <div class="outs">
+                    <p>Strikes</p>
+                    <span class="dot strike-dot empty"></span>
+                    <span class="dot strike-dot empty"></span>
+                    <span class="dot strike-dot empty"></span>
+                </div>
+            </div>
+        </header>
+
+        <div class="toolbar">
+            <div class="toggles">
+                <div class="hard-mode-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="hardModeToggle">
+                        <span class="slider"></span>
+                    </label>
+                    <label for="hardModeToggle" class="hard-mode-label">Hard mode</label>
+                </div>
+                <div class="testing-mode-container">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="testingModeToggle">
+                        <span class="slider testing"></span>
+                    </label>
+                    <label for="testingModeToggle" class="testing-mode-label">Testing mode</label>
+                </div>
+            </div>
+            <div id="buttonContainer">
+                <button class="inline" id="newPlayersButton">New players</button>
+                <button class="inline" id="clearButton">Clear</button>
+                <button class="inline" id="restartButton">Restart</button>
+                <button class="inline" id="submitButton">Submit</button>
             </div>
         </div>
-        <div id="foulBallNotification" class="foul-ball-notification">Foul Ball!</div>
-        <div class="hard-mode-container">
-            <label class="toggle-switch">
-                <input type="checkbox" id="hardModeToggle">
-                <span class="slider"></span>
-            </label>
-            <span class="hard-mode-label">Hard Mode</span>
-        </div>
-        <div class="testing-mode-container">
-            <label class="toggle-switch">
-                <input type="checkbox" id="testingModeToggle">
-                <span class="slider testing"></span>
-            </label>
-            <span class="testing-mode-label">Testing Mode</span>
-        </div>
-        <div class="player-container" id="playerContainer"></div>
-        <div class="team-list" id="teamList"></div>
+
+        <div id="foulBallNotification" class="foul-ball-notification">Foul ball!</div>
+
+        <main class="player-container" id="playerContainer"></main>
+
+        <section class="tray">
+            <p class="tray-hint">Drag a team onto a slot. Drag it back here to remove it.</p>
+            <div class="team-list" id="teamList"></div>
+        </section>
+
         <div id="congratulationsModal" class="modal">
-            <div class="modal-content">
-                <span id="closeModal" class="close-button">&times;</span>
+            <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modalMessage">
+                <button id="closeModal" class="close-button" aria-label="Close">&times;</button>
                 <p id="modalMessage">Congratulations! All answers are correct!</p>
                 <div id="shareDisplay" class="share-display" style="display: none;">
                     <pre id="shareText" class="share-text"></pre>
-                    <button id="copyResultsButton" class="copy-button">📋 Copy Results</button>
+                    <button id="copyResultsButton" class="copy-button">Copy results</button>
                 </div>
                 <div id="modalButtons" class="modal-buttons">
-                    <button id="modalNewPlayersButton" class="modal-button primary">Get New Players</button>
+                    <button id="modalNewPlayersButton" class="modal-button primary">New players</button>
                     <button id="modalRestartButton" class="modal-button secondary">Restart</button>
                 </div>
             </div>
-        </div>      
+        </div>
     </div>
     <script type="module" src="src/js/main.js"></script>
 </body>

@@ -265,18 +265,16 @@ async function copyResults(text, button) {
     try {
         await navigator.clipboard.writeText(text);
         const originalText = button.textContent;
-        button.textContent = 'Copied! ✓';
-        button.style.background = 'linear-gradient(135deg, #4CAF50 0%, #45a049 100%)';
+        button.textContent = 'Copied';
         
         setTimeout(() => {
             button.textContent = originalText;
-            button.style.background = '';
         }, 2000);
     } catch (err) {
         console.error('Failed to copy:', err);
-        button.textContent = 'Failed to copy';
+        button.textContent = "Couldn't copy. Select the text instead.";
         setTimeout(() => {
-            button.textContent = 'Copy Results';
+            button.textContent = 'Copy results';
         }, 2000);
     }
 }
