@@ -67,11 +67,11 @@ You'll need a local web server because the app uses `fetch()` to load JSON data.
 git clone https://github.com/yourusername/RosterRelay.git
 cd RosterRelay
 
-# Start the server
-python3 -m http.server 8000
+# Start the server (same as npm start; turns off browser caching so edits show up)
+python3 scripts/serve.py
 
 # Open in browser
-Visit http://localhost:8000/RosterRelay/
+Visit http://localhost:8000
 ```
 
 ### Option 2: Node.js
