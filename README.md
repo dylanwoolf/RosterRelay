@@ -41,6 +41,7 @@
 4. **Submit Your Answer** - Click "Submit" to check your placements
 5. **The Count** - Each submission is judged row by row:
    - **Strike** - At least one team a player never played for. One strike per submission; three strikes ends the round.
+   - **Already guessed** - A strike takes its wrong teams off the board (their slots stay red). Putting one of those teams back anywhere in that player's row isn't another strike: it's taken off again and you're told you already guessed it. The rest of that submission still counts.
    - **Ball** - Each row whose teams are all right but out of order (or, in Hard Mode, the wrong number) gets a ball. Every player row has its own four ball lights.
    - **Walk** - A row's fourth ball reveals and locks that player's teams, and play continues.
    - **Foul** - You submitted a board you already submitted. No penalty.

@@ -9,6 +9,7 @@ export let currentPlayers = [];
 export let strikes = 0;
 export let rowBalls = new Map(); // Balls per player this round: name -> count
 export let walkedPlayers = new Set(); // Players revealed by a walk this round
+export let wrongGuesses = new Map(); // Teams ruled out by a strike this round: player name -> Set of team names
 export let hardMode = false;
 export let testingMode = false;
 export let historicalLogos = false; // Team tray shows historical teams instead of current ones
@@ -103,6 +104,19 @@ export function addRowBall(playerName) {
 
 export function addWalkedPlayer(playerName) {
     walkedPlayers.add(playerName);
+}
+
+export function addWrongGuess(playerName, teamName) {
+    if (!wrongGuesses.has(playerName)) wrongGuesses.set(playerName, new Set());
+    wrongGuesses.get(playerName).add(teamName);
+}
+
+export function isWrongGuess(playerName, teamName) {
+    return wrongGuesses.get(playerName)?.has(teamName) || false;
+}
+
+export function resetWrongGuesses() {
+    wrongGuesses = new Map();
 }
 
 export function resetRowBalls() {

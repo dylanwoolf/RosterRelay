@@ -10,13 +10,17 @@
  *   including on a submission that is also a strike.
  * - A row's fourth ball is a walk: its teams are revealed and locked.
  * - Foul: the board is identical to one already submitted this round. No penalty.
+ * - A strike takes the wrong teams off the board. Putting one of them back in
+ *   that player's row is an "already guessed": it's taken off again with no
+ *   strike, and the rest of the submission is judged as usual.
  */
 
 import { findTeam } from './game-state.js';
 import { currentPlayers, strikes, MAX_STRIKES, MAX_BALLS, hardMode, gameWon, resultsReady, submittedBoards, walkedPlayers } from './game-state.js';
 import { setStrikes, setGameWon, setResultsReady, addSubmittedBoard, resetSubmittedBoards, addRowBall, addWalkedPlayer, resetRowBalls } from './game-state.js';
+import { addWrongGuess, isWrongGuess, resetWrongGuesses } from './game-state.js';
 import { showModal } from './ui-controller.js';
-import { createPlacedTeam } from './drag-drop.js';
+import { createPlacedTeam, removePlacedTeam } from './drag-drop.js';
 
 const RESULT_CLASSES = ['correct', 'incorrect', 'misplaced'];
 const TEAM_RESULT_CLASSES = ['correct-team', 'incorrect-team', 'misplaced-team'];
@@ -43,20 +47,26 @@ export function checkPlacements() {
         return;
     }
 
+    // Teams a strike already ruled out for a player come straight back off, with no strike
+    const repeats = takeOffRepeatGuesses();
+
     const signature = getBoardSignature();
     const result = hardMode ? gradeHardMode() : gradeNormalMode();
 
-    // Nothing on the board: nothing to call
+    // Nothing (else) on the board: nothing to call
     if (!result.anyPlaced) {
+        if (repeats.length > 0) notifyRepeats(repeats);
         return;
     }
 
     // Same board as an earlier submission: foul, no penalty
     if (submittedBoards.has(signature)) {
-        showNotification('Foul ball!', 'You already submitted this board');
+        if (repeats.length > 0) notifyRepeats(repeats);
+        else showNotification('Foul ball!', 'You already submitted this board');
         return;
     }
     addSubmittedBoard(signature);
+    if (repeats.length > 0) notifyRepeats(repeats);
 
     if (result.allCorrect && result.allFilled) {
         winGame();
@@ -70,14 +80,73 @@ export function checkPlacements() {
 
     // Strike: any row with a wrong team
     if (result.hasIncorrect) {
+        const misses = recordWrongGuesses();
         addStrike();
-        if (strikes >= MAX_STRIKES) return; // struck out: no walks after the round ends
+        if (strikes >= MAX_STRIKES) return; // struck out: no walks after the round ends; wrong teams stay to show the answers
+        // Let the red show for a moment, then take the wrong teams off
+        later(() => takeOffWrongTeams(misses), 700);
     }
 
     if (walkers.length > 0) {
         // Let the fourth light come on before the walk fills the row
         later(() => takeWalks(walkers), 450);
     }
+}
+
+/**
+ * Every placed team that isn't in its player's career, as { player, team, element }
+ */
+function findWrongPlacements() {
+    const wrong = [];
+    currentPlayers.forEach(player => {
+        getPlayerDropZones(player).forEach(zone => {
+            zone.querySelectorAll('.placed-team').forEach(element => {
+                const team = element.dataset.teamName;
+                if (!player.teams.includes(team)) wrong.push({ player, team, element });
+            });
+        });
+    });
+    return wrong;
+}
+
+/**
+ * Remember this submission's wrong teams, so putting one back isn't another strike
+ */
+function recordWrongGuesses() {
+    const misses = findWrongPlacements();
+    misses.forEach(({ player, team }) => addWrongGuess(player.name, team));
+    return misses;
+}
+
+/**
+ * Take a strike's wrong teams off the board. Their slots stay red until something new goes in.
+ */
+function takeOffWrongTeams(misses) {
+    misses.forEach(({ element }) => {
+        const zone = element.closest('.drop-zone');
+        if (!zone || zone.classList.contains('locked')) return;
+        element.remove();
+        if (!zone.querySelector('.placed-team')) zone.classList.remove('filled');
+    });
+    // The board as it is now came from a judged submission, so resubmitting it is a foul
+    addSubmittedBoard(getBoardSignature());
+}
+
+/**
+ * Take off teams a strike already ruled out for that player. Returns what was taken off.
+ */
+function takeOffRepeatGuesses() {
+    const repeats = findWrongPlacements().filter(({ player, team }) => isWrongGuess(player.name, team));
+    repeats.forEach(({ element }) => removePlacedTeam(element));
+    return repeats;
+}
+
+function notifyRepeats(repeats) {
+    const [{ player, team }] = repeats;
+    const detail = repeats.length === 1
+        ? `You already ruled out the ${team} for ${player.name}. No strike.`
+        : `${repeats.length} teams you already ruled out were taken off. No strike.`;
+    showNotification('Already guessed', detail);
 }
 
 /**
@@ -402,6 +471,7 @@ export function resetStrikes() {
     pendingTimers.forEach(clearTimeout);
     pendingTimers = [];
     hideAnswers();
+    resetWrongGuesses();
     setStrikes(0);
     resetBalls();
     resetSubmittedBoards();
