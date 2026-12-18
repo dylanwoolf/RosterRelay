@@ -122,6 +122,21 @@ See [STRUCTURE.md](STRUCTURE.md) for detailed architecture documentation.
 - **Drag and Drop API** - Native browser drag and drop
 - **Touch Events API** - Mobile touch interactions
 
+## 🧮 Player Data
+
+`scripts/build_players.py` builds the player list from public data. It needs Python 3.9 or later and nothing to install:
+
+```bash
+python3 scripts/build_players.py
+```
+
+- **Sources:** career history comes from the [SABR Lahman Baseball Database](https://sabr.org/lahman-database/). Seasons newer than Lahman's latest release come from the MLB Stats API.
+- **Who qualifies:** debut in 1980 or later; 2 to 8 team entries on the board; and at least one of: 2+ All-Star selections, an MVP, Cy Young or Rookie of the Year award, the Hall of Fame, or a long career. Run with `--help` to change the thresholds.
+- **Output:** `src/data/players.generated.json` (the game's player format, plus difficulty and honors) and `scripts/output/candidates.csv` for reviewing in a spreadsheet.
+- **Curating:** list players to drop, force in or rename (Lahman leaves out "Jr.") in `scripts/player-overrides.json`.
+
+Downloads are cached in `scripts/.cache`; pass `--refresh` to fetch them again. When SABR publishes a new Lahman release, update `LAHMAN_SHARE` in the script.
+
 ## 🏗️ Architecture Highlights
 
 The codebase has been refactored from a single 1264-line file into a clean, modular architecture:
@@ -167,6 +182,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 - Team logos provided by [Sports Reference](https://www.sports-reference.com/)
 - Player data compiled from Baseball Reference
+- Career data from the [SABR Lahman Baseball Database](https://sabr.org/lahman-database/), used under [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/), and the MLB Stats API
 - Inspired by popular sports trivia games
 
 ## 📊 Stats

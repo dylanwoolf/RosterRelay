@@ -31,3 +31,4 @@ desktop.ini
 # Temporary files
 *.tmp
 .cache/
+scripts/output/
