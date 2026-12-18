@@ -20,7 +20,7 @@
 ### Core Gameplay
 - 🎯 **Interactive Drag & Drop** - Intuitive drag-and-drop interface for both desktop and mobile
 - ⚡ **Real-Time Feedback** - Instant visual feedback for correct, incorrect, and misplaced team selections
-- 🔄 **All 30 Teams** - Every round is seven players whose careers use each team exactly once, with at least three well-known players
+- 🔄 **All 30 Teams** - Every round is seven players whose careers use each team exactly once, with at least four well-known players and each player's years shown as a hint
 - 🎲 **Hard Mode** - Challenge yourself without knowing how many teams each player has played for
 - 📊 **Balls & Strikes** - Strikes for the whole round, and four balls per player before a walk reveals them
 

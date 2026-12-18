@@ -16,9 +16,10 @@ const MIN_TEAMS = 2;
 const MAX_TEAMS = 8;
 const STEP_BUDGET = 20000; // search steps per attempt before starting over
 const ATTEMPTS = 25;
-// A round should be mostly recognizable: at least this many easy players, at most this many hard
-const MIN_EASY = 3;
-const MAX_HARD = 2;
+// A round should be mostly recognizable: at least this many easy players, at most this many hard.
+// 4 and 1 are met about 99.5% of the time; stricter mixes repeat the same players more often.
+const MIN_EASY = 4;
+const MAX_HARD = 1;
 const ROUND_TRIES = 40;
 
 /**

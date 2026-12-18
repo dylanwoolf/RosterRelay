@@ -79,6 +79,14 @@ function renderPlayerRows(playersList, container) {
         nameText.className = 'player-name-text';
         nameText.textContent = player.name;
         nameDiv.appendChild(nameText);
+        const years = careerYears(player);
+        if (years) {
+            const yearsText = document.createElement('span');
+            yearsText.className = 'player-years';
+            yearsText.textContent = years;
+            yearsText.setAttribute('aria-label', `Played ${years.replace('–', ' to ')}`);
+            nameDiv.appendChild(yearsText);
+        }
         nameDiv.appendChild(createRowBallLights(rowBalls.get(player.name) || 0));
         
         const dropZonesDiv = document.createElement('div');
@@ -96,6 +104,14 @@ function renderPlayerRows(playersList, container) {
         playerRow.appendChild(dropZonesDiv);
         container.appendChild(playerRow);
     });
+}
+
+/**
+ * A player's seasons as a hint, like "1986–2007" (or "2019" for one season)
+ */
+function careerYears(player) {
+    if (!player.debut || !player.lastSeason) return '';
+    return player.debut === player.lastSeason ? String(player.debut) : `${player.debut}–${player.lastSeason}`;
 }
 
 /**
