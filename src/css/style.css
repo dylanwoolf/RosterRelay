@@ -360,6 +360,33 @@ input:focus-visible + .slider {
     transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
 }
 
+/* After a strikeout: the right team's abbreviation under each slot that wasn't green */
+.drop-zone[data-answer]::after {
+    content: attr(data-answer);
+    position: absolute;
+    top: calc(100% + 3px);
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    line-height: 1;
+    color: var(--red);
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.hard-mode-zone[data-answer]::after {
+    left: 0;
+    transform: none;
+}
+
+.player-row.answers-shown .drop-zone-container {
+    padding-bottom: 16px;
+    row-gap: 22px;
+}
+
 /* Slots are a career timeline, so number the empty ones */
 .drop-zone:not(.hard-mode-zone) {
     counter-increment: slot;

@@ -349,7 +349,48 @@ function resetBalls() {
 export function endGame() {
     setResultsReady(true); // Enable view results
     updateSubmitButton(); // Change button to "View results"
+    showAnswers(); // Name the right team under every slot that isn't green
     viewResults(); // Automatically show results modal
+}
+
+/**
+ * After a strikeout, write the right team's abbreviation (NYY, NYM, ...) under
+ * each slot that isn't correct. In hard mode, write the whole career under the lane.
+ * CSS shows it from the zone's data-answer attribute, so the board itself is untouched.
+ */
+function showAnswers() {
+    const abbr = name => findTeam(name)?.abbr || name;
+    currentPlayers.forEach(player => {
+        const zones = getPlayerDropZones(player);
+        let shown = false;
+        if (hardMode) {
+            const [zone] = zones;
+            if (zone && !zone.classList.contains('correct')) {
+                zone.dataset.answer = player.teams.map(abbr).join(' › ');
+                zone.setAttribute('aria-description', `Answer: ${player.teams.join(', ')}`);
+                shown = true;
+            }
+        } else {
+            zones.forEach((zone, index) => {
+                if (zone.classList.contains('correct')) return;
+                zone.dataset.answer = abbr(player.teams[index]);
+                zone.setAttribute('aria-description', `Answer: ${player.teams[index]}`);
+                shown = true;
+            });
+        }
+        zones[0]?.closest('.player-row')?.classList.toggle('answers-shown', shown);
+    });
+}
+
+/**
+ * Take the strikeout answers off the board (restart, clear, new players)
+ */
+export function hideAnswers() {
+    document.querySelectorAll('.drop-zone[data-answer]').forEach(zone => {
+        delete zone.dataset.answer;
+        zone.removeAttribute('aria-description');
+    });
+    document.querySelectorAll('.player-row.answers-shown').forEach(row => row.classList.remove('answers-shown'));
 }
 
 /**
@@ -360,6 +401,7 @@ export function resetStrikes() {
 
     pendingTimers.forEach(clearTimeout);
     pendingTimers = [];
+    hideAnswers();
     setStrikes(0);
     resetBalls();
     resetSubmittedBoards();

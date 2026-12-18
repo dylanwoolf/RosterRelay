@@ -44,6 +44,7 @@
    - **Ball** - Each row whose teams are all right but out of order (or, in Hard Mode, the wrong number) gets a ball. Every player row has its own four ball lights.
    - **Walk** - A row's fourth ball reveals and locks that player's teams, and play continues.
    - **Foul** - You submitted a board you already submitted. No penalty.
+   - **Strike three** - Ends the round and names the right team under every slot that wasn't green, by abbreviation (NYY, NYM, ...). In Hard Mode the whole career is listed under the lane.
    - **Results** - Show your strikes and one icon per player: ✅ solved, 🚶 revealed by a walk, ⬜ not solved.
 6. **Hard Mode (Optional)** - Toggle for an extra challenge where you don't see the number of teams
 

@@ -38,41 +38,41 @@ export const TOUCH_MOVE_THRESHOLD = 10; // pixels of movement allowed during lon
 
 // MLB Teams data with logos
 export const teams = [
-    { name: "Arizona Diamondbacks", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ARI.svg" },
-    { name: "Atlanta Braves", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ATL.svg" },
-    { name: "Baltimore Orioles", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/BAL.svg" },
-    { name: "Boston Red Sox", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/BOS.svg" },
-    { name: "Chicago Cubs", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CHC.svg" },
-    { name: "Chicago White Sox", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CHW.svg" },
-    { name: "Cincinnati Reds", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CIN.svg" },
-    { name: "Cleveland Guardians", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CLE.svg" },
-    { name: "Colorado Rockies", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/COL.svg" },
-    { name: "Detroit Tigers", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/DET.svg" },
-    { name: "Houston Astros", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/HOU.svg" },
-    { name: "Kansas City Royals", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/KCR.svg" },
-    { name: "Los Angeles Angels", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ANA.svg" },
-    { name: "Los Angeles Dodgers", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/LAD.svg" },
-    { name: "Miami Marlins", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/FLA.svg" },
-    { name: "Milwaukee Brewers", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/MIL.svg" },
-    { name: "Minnesota Twins", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/MIN.svg" },
-    { name: "New York Mets", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/NYM.svg" },
-    { name: "New York Yankees", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/NYY.svg" },
-    { name: "Oakland Athletics", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/OAK.svg" },
-    { name: "Philadelphia Phillies", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/PHI.svg" },
-    { name: "Pittsburgh Pirates", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/PIT.svg" },
-    { name: "San Diego Padres", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SDP.svg" },
-    { name: "San Francisco Giants", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SFG.svg" },
-    { name: "Seattle Mariners", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SEA.svg" },
-    { name: "St. Louis Cardinals", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/STL.svg" },
-    { name: "Tampa Bay Rays", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TBR.svg" },
-    { name: "Texas Rangers", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TEX.svg" },
-    { name: "Toronto Blue Jays", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TOR.svg" },
-    { name: "Washington Nationals", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/WSN.svg" }
+    { name: "Arizona Diamondbacks", abbr: "ARI", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ARI.svg" },
+    { name: "Atlanta Braves", abbr: "ATL", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ATL.svg" },
+    { name: "Baltimore Orioles", abbr: "BAL", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/BAL.svg" },
+    { name: "Boston Red Sox", abbr: "BOS", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/BOS.svg" },
+    { name: "Chicago Cubs", abbr: "CHC", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CHC.svg" },
+    { name: "Chicago White Sox", abbr: "CHW", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CHW.svg" },
+    { name: "Cincinnati Reds", abbr: "CIN", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CIN.svg" },
+    { name: "Cleveland Guardians", abbr: "CLE", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/CLE.svg" },
+    { name: "Colorado Rockies", abbr: "COL", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/COL.svg" },
+    { name: "Detroit Tigers", abbr: "DET", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/DET.svg" },
+    { name: "Houston Astros", abbr: "HOU", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/HOU.svg" },
+    { name: "Kansas City Royals", abbr: "KCR", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/KCR.svg" },
+    { name: "Los Angeles Angels", abbr: "LAA", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/ANA.svg" },
+    { name: "Los Angeles Dodgers", abbr: "LAD", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/LAD.svg" },
+    { name: "Miami Marlins", abbr: "MIA", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/FLA.svg" },
+    { name: "Milwaukee Brewers", abbr: "MIL", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/MIL.svg" },
+    { name: "Minnesota Twins", abbr: "MIN", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/MIN.svg" },
+    { name: "New York Mets", abbr: "NYM", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/NYM.svg" },
+    { name: "New York Yankees", abbr: "NYY", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/NYY.svg" },
+    { name: "Oakland Athletics", abbr: "OAK", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/OAK.svg" },
+    { name: "Philadelphia Phillies", abbr: "PHI", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/PHI.svg" },
+    { name: "Pittsburgh Pirates", abbr: "PIT", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/PIT.svg" },
+    { name: "San Diego Padres", abbr: "SDP", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SDP.svg" },
+    { name: "San Francisco Giants", abbr: "SFG", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SFG.svg" },
+    { name: "Seattle Mariners", abbr: "SEA", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/SEA.svg" },
+    { name: "St. Louis Cardinals", abbr: "STL", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/STL.svg" },
+    { name: "Tampa Bay Rays", abbr: "TBR", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TBR.svg" },
+    { name: "Texas Rangers", abbr: "TEX", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TEX.svg" },
+    { name: "Toronto Blue Jays", abbr: "TOR", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/TOR.svg" },
+    { name: "Washington Nationals", abbr: "WSN", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/ig/light/WSN.svg" }
 ];
 
 // Historical teams, shown in the tray when "Historical logos" is on
 export const historicalTeams = [
-    { name: "Montreal Expos", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/MON-1969.png" }
+    { name: "Montreal Expos", abbr: "MON", logo: "https://cdn.ssref.net/req/202409300/tlogo/br/MON-1969.png" }
 ];
 
 /**

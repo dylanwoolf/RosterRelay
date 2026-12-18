@@ -14,7 +14,7 @@ import {
     initializeModal,
     hideModal
 } from './ui-controller.js';
-import { checkPlacements, resetStrikes, enableSubmitButton } from './game-logic.js';
+import { checkPlacements, resetStrikes, enableSubmitButton, hideAnswers } from './game-logic.js';
 import { setupScrollHandling } from './drag-drop.js';
 import { setupClickToPlace, resetPlacement, refreshTrayState } from './click-place.js';
 
@@ -138,6 +138,7 @@ async function handleNewPlayers() {
  * Handle "Clear" button - clears everything except correct answers
  */
 function handleClear() {
+    hideAnswers();
     clearDropZones();
 }
 
