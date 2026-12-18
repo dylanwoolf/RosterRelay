@@ -3,13 +3,12 @@
  * Initializes the game and sets up event listeners
  */
 
-import { setPlayers, setHardMode, setTestingMode, setHistoricalLogos } from './game-state.js';
+import { setPlayers, setHardMode, setTestingMode } from './game-state.js';
 import { loadPlayerData } from './utils.js';
 import {
     displayPlayers,
     displayPlayersWithoutRefresh,
     displayTeams,
-    renderTeamTray,
     clearDropZones,
     clearAllDropZones,
     initializeModal,
@@ -35,6 +34,7 @@ async function initialize() {
     displayTeams();
     setupScrollHandling();
     setupClickToPlace();
+    watchBoard();
     
     // Initialize modal
     initializeModal();
@@ -49,9 +49,6 @@ async function initialize() {
 function setupEventListeners() {
     // Hard mode toggle
     document.getElementById('hardModeToggle').addEventListener('change', handleHardModeToggle);
-    
-    // Historical logos toggle
-    document.getElementById('historicalToggle').addEventListener('change', handleHistoricalToggle);
     
     // Testing mode toggle
     document.getElementById('testingModeToggle').addEventListener('change', handleTestingModeToggle);
@@ -92,11 +89,12 @@ function handleHardModeToggle(e) {
 }
 
 /**
- * Handle historical logos toggle: swap the team tray only, keep the board as is
+ * Every team is used once per round, so whenever a team goes on or comes off
+ * the board (drag, click, ×, clear, walk, new round), refresh the tray
  */
-function handleHistoricalToggle(e) {
-    setHistoricalLogos(e.target.checked);
-    renderTeamTray();
+function watchBoard() {
+    const board = document.getElementById('playerContainer');
+    new MutationObserver(refreshTrayState).observe(board, { childList: true, subtree: true });
     refreshTrayState();
 }
 

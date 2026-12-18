@@ -15,7 +15,7 @@
             <header class="masthead">
                 <div class="masthead-text">
                     <h1>Roster Relay</h1>
-                    <p id="gameDescription">Drag each player's teams into the slots, earliest first.</p>
+                    <p id="gameDescription">Seven players, all 30 teams, each used once. Place each player's teams in order, earliest first.</p>
                 </div>
                 <div class="outs-balls-container" aria-label="Strikes">
                     <div class="outs">
@@ -67,13 +67,7 @@
             <div class="tray-header">
                 <p class="tray-hint" aria-live="polite">Drag a team onto a slot, or click a team and then a slot. To remove one, click its × or drag it back here.</p>
                 <input type="search" class="team-filter" id="teamFilter" placeholder="Type a team" aria-label="Filter teams" autocomplete="off" enterkeyhint="done">
-                <div class="historical-container">
-                    <label class="toggle-switch">
-                        <input type="checkbox" id="historicalToggle">
-                        <span class="slider"></span>
-                    </label>
-                    <label for="historicalToggle" class="historical-label">Historical<span class="wide-only"> logos</span></label>
-                </div>
+                <p class="teams-left" id="teamsLeft" aria-live="polite" hidden>30 teams left</p>
             </div>
             <div class="team-list" id="teamList"></div>
         </section>

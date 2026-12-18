@@ -587,6 +587,20 @@ body.placing .drop-zone:not(.hard-mode-zone):not(.locked):hover:empty::before {
     margin-left: auto;
 }
 
+.teams-left {
+    margin: 0 0 0 auto;
+    font-family: var(--display);
+    font-size: 1rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+    white-space: nowrap;
+}
+
+.teams-left[hidden] {
+    display: none;
+}
+
 /* Historical logos are PNGs on a white background: blend the white into tinted slots */
 img[src$=".png"] {
     mix-blend-mode: multiply;
@@ -1227,6 +1241,12 @@ img[src$=".png"] {
     .historical-label {
         font-size: 0.88rem;
         white-space: nowrap;
+    }
+
+    .teams-left {
+        flex-shrink: 0;
+        margin-left: 0;
+        font-size: 0.92rem;
     }
 
     .team-list {

@@ -9,7 +9,7 @@
  */
 export async function loadPlayerData() {
     try {
-        const response = await fetch('./src/data/players.json');
+        const response = await fetch('./src/data/players.generated.json');
         const data = await response.json();
         return data.players;
     } catch (error) {

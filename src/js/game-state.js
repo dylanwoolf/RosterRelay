@@ -12,6 +12,7 @@ export let walkedPlayers = new Set(); // Players revealed by a walk this round
 export let hardMode = false;
 export let testingMode = false;
 export let historicalLogos = false; // Team tray shows historical teams instead of current ones
+export let oneUseTeams = false; // This round uses every team exactly once, so placed teams leave the tray
 export let gameWon = false; // Track if game has been won
 export let resultsReady = false; // Track if results are ready to view
 export let submittedBoards = new Set(); // Every board submitted this round, to detect fouls
@@ -131,6 +132,10 @@ export function setHardMode(mode) {
 
 export function setTestingMode(mode) {
     testingMode = mode;
+}
+
+export function setOneUseTeams(on) {
+    oneUseTeams = on;
 }
 
 export function setHistoricalLogos(on) {

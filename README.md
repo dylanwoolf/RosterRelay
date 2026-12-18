@@ -20,7 +20,7 @@
 ### Core Gameplay
 - 🎯 **Interactive Drag & Drop** - Intuitive drag-and-drop interface for both desktop and mobile
 - ⚡ **Real-Time Feedback** - Instant visual feedback for correct, incorrect, and misplaced team selections
-- 🔄 **Dynamic Players** - Generate a new set of random players with one click
+- 🔄 **All 30 Teams** - Every round is seven players whose careers use each team exactly once, with at least three well-known players
 - 🎲 **Hard Mode** - Challenge yourself without knowing how many teams each player has played for
 - 📊 **Balls & Strikes** - Strikes for the whole round, and four balls per player before a walk reveals them
 
@@ -33,10 +33,11 @@
 
 ## 🎮 How to Play
 
-1. **View the Players** - Five random MLB players appear with empty drop zones for their career teams
+1. **View the Players** - Seven MLB players appear with empty drop zones for their career teams. Together their careers use all 30 teams, each exactly once
 2. **Place Team Logos** - Drag team logos from the bottom list into the correct slots, or click a logo and then click a slot
    - **On phones** - Tap a slot and pick its team from the panel that slides up (or type to filter). The picker moves on to the next empty slot by itself
 3. **Order Matters** - Place teams in chronological order from left to right
+   - **Each team once** - A placed team leaves the tray, and the counter shows how many are left, so the last few can be worked out by elimination
 4. **Submit Your Answer** - Click "Submit" to check your placements
 5. **The Count** - Each submission is judged row by row:
    - **Strike** - At least one team a player never played for. One strike per submission; three strikes ends the round.
@@ -52,7 +53,6 @@
 - **Clear** - Remove incorrect answers while keeping correct ones
 - **Restart** - Clear everything and start over with the same players
 - **Submit** - Check your answers
-- **Historical logos** - Swap the team tray to historical teams (currently the Montreal Expos). Your board stays as it is, so switch over, drag the team in, and switch back
 
 ## 🚀 Getting Started
 

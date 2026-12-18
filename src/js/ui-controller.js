@@ -3,8 +3,9 @@
  * Handles all DOM manipulation and UI updates
  */
 
-import { teams, historicalTeams, findTeam, currentPlayers, hardMode, testingMode, historicalLogos, rowBalls, MAX_BALLS } from './game-state.js';
-import { setCurrentPlayers } from './game-state.js';
+import { teams, historicalTeams, findTeam, currentPlayers, hardMode, testingMode, historicalLogos, rowBalls, MAX_BALLS, oneUseTeams } from './game-state.js';
+import { setCurrentPlayers, setOneUseTeams } from './game-state.js';
+import { buildFullRound } from './round-builder.js';
 import { getRandomSubset, clearElement, getTestingPlayers } from './utils.js';
 import {
     handleDragStart,
@@ -33,11 +34,12 @@ export function displayPlayers(players) {
     const container = document.getElementById('playerContainer');
     clearElement(container);
     
-    // Filter players if in testing mode
+    // A full round uses all 30 teams once. Testing mode (or a failed search) falls back to 5 random players.
+    const fullRound = testingMode ? null : buildFullRound(players, teams.map(team => team.name));
+    if (!fullRound && !testingMode) console.warn('No full 30-team round found; using 5 random players');
     const availablePlayers = testingMode ? getTestingPlayers(players) : players;
-    
-    // Get five random players
-    const selectedPlayers = getRandomSubset(availablePlayers, 5);
+    const selectedPlayers = fullRound || getRandomSubset(availablePlayers, 5);
+    setOneUseTeams(Boolean(fullRound));
     setCurrentPlayers(selectedPlayers);
 
     renderPlayerRows(selectedPlayers, container);
@@ -215,16 +217,33 @@ export function renderTeamTray() {
 
 /**
  * Show the tray's current or historical teams, or, while filtering,
- * every team (of either era) whose name matches the filter text
+ * every team (of either era) whose name matches the filter text.
+ * In a full round, teams already on the board are taken out of the tray.
  */
 export function updateTrayVisibility(filterText = '') {
     const query = normalizeName(filterText);
     const era = historicalLogos ? 'historical' : 'current';
+    const onBoard = oneUseTeams ? teamsOnBoard() : new Set();
     document.querySelectorAll('#teamList .team-item').forEach(item => {
-        item.hidden = query
-            ? !normalizeName(item.dataset.teamName).includes(query)
-            : item.dataset.era !== era;
+        const matches = query
+            ? normalizeName(item.dataset.teamName).includes(query)
+            : item.dataset.era === era;
+        item.hidden = !matches || onBoard.has(item.dataset.teamName);
     });
+    updateTeamsLeft(onBoard);
+}
+
+function teamsOnBoard() {
+    const placed = document.querySelectorAll('#playerContainer .placed-team');
+    return new Set([...placed].map(team => team.dataset.teamName));
+}
+
+function updateTeamsLeft(onBoard) {
+    const counter = document.getElementById('teamsLeft');
+    if (!counter) return;
+    counter.hidden = !oneUseTeams;
+    const left = teams.filter(team => !onBoard.has(team.name)).length;
+    counter.textContent = left === 1 ? '1 team left' : `${left} teams left`;
 }
 
 // Lowercase, no accents or punctuation, so "st louis" matches "St. Louis Cardinals"
